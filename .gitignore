@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+report/_slides_raw.pptx
+report/build_report.js
+report/toc_heads.json
+report/toc_pages.json
+report/slide_body_v1.js

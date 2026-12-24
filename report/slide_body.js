@@ -16,14 +16,14 @@ s.addShape(pres.shapes.OVAL, { x: 7.9, y: -1.2, w: 7.0, h: 7.0, fill: { color: T
 s.addShape(pres.shapes.OVAL, { x: 9.7, y: 4.2, w: 3.4, h: 3.4, fill: { type: "none" }, line: { color: AMBER, width: 2.5 }, objectName: "!!ring" });
 s.addShape(pres.shapes.OVAL, { x: 7.35, y: 5.85, w: 0.45, h: 0.45, fill: { color: AMBER }, line: { color: AMBER }, objectName: "!!dot" });
 T(s, "λ", { x: 8.9, y: 0.0, w: 5.0, h: 4.8, fontFace: SERIF, fontSize: 260, color: GLYPH, align: "center", valign: "middle", objectName: "!!glyph" });
-T(s, "BÁO CÁO ĐỒ ÁN · PHÂN TÍCH VÀ THIẾT KẾ THUẬT TOÁN NÂNG CAO", { x: 0.75, y: 1.0, w: 7.0, h: 0.4, fontSize: 14, bold: true, color: AMBER, charSpacing: 1, objectName: "!!kicker" });
+T(s, "TIỂU LUẬN KẾT THÚC HỌC PHẦN · PHÂN TÍCH VÀ ĐÁNH GIÁ THUẬT TOÁN NÂNG CAO", { x: 0.75, y: 1.0, w: 7.0, h: 0.4, fontSize: 14, bold: true, color: AMBER, charSpacing: 1, objectName: "!!kicker" });
 T(s, "Greedy Algorithm và Return-Aware Greedy cho lộ trình xe điện tham quan Đà Lạt", { x: 0.75, y: 1.5, w: 7.0, h: 2.6, fontFace: SERIF, fontSize: 36, bold: true, color: WHITE, valign: "middle", objectName: "!!title" });
 T(s, "Bài toán người du lịch trên đường bộ thật: Ga Đà Lạt và 27 điểm tham quan, độ cao 1.123–1.619 m", { x: 0.75, y: 4.15, w: 7.0, h: 0.85, fontFace: SERIF, fontSize: 18, italic: true, color: SOFT });
-T(s, [R("GVHD: TS Nguyễn Thị Lương · Nhóm 5", { breakLine: true }), R("Lớp CTK34CHA_U · Trường Đại học Đà Lạt", { breakLine: true }), R("Đà Lạt, 12/2026")], { x: 0.75, y: 5.3, w: 6.8, h: 1.2, fontSize: 16, bold: true, color: WHITE });
-s.addNotes("Kính chào thầy cô. Đồ án cài đặt, phân tích và thực nghiệm hai thuật toán tham lam cho bài toán lập lộ trình xe điện tham quan Đà Lạt: G1 Greedy Algorithm và G2 Return-Aware Greedy do nhóm đề xuất. Trình bày theo năm yêu cầu: mô hình hóa, thuật toán, phân tích, chương trình, thực nghiệm; cuối cùng là demo.");
+T(s, [R("Nhóm 5: Lương Đình Dũng · Phạm Tuấn Anh · Trần Việt Nhân", { breakLine: true }), R("GVHD: TS Nguyễn Thị Lương · CTK34CHA_U · Trường Đại học Đà Lạt", { breakLine: true, bold: false, color: SOFT }), R("Git: github.com/<tài-khoản>/tsp-dalat · python run_all.py · 27/12/2026", { bold: false, color: SOFT, fontFace: MONO, fontSize: 12 })], { x: 0.75, y: 5.2, w: 7.0, h: 1.35, fontSize: 15, bold: true, color: WHITE });
+s.addNotes("[0:30] Kính chào thầy cô. Đồ án cài đặt, phân tích và thực nghiệm hai thuật toán tham lam cho bài toán lập lộ trình xe điện tham quan Đà Lạt: G1 Greedy Algorithm và G2 Return-Aware Greedy do nhóm đề xuất. Trình bày theo năm yêu cầu: mô hình hóa, thuật toán, phân tích, chương trình, thực nghiệm; cuối cùng là demo.");
 
 // ============ 2. BỐI CẢNH ============
-s = content("CONTEXT  ·  BỐI CẢNH", "Bối cảnh và năm yêu cầu của đồ án");
+s = content("PHẦN 1  ·  BÀI TOÁN & MÔ HÌNH HÓA", "Bài toán thực tế và yêu cầu của tiểu luận");
 card(s, 0.6, 1.7, 4.6, 4.95, "@ctx");
 [["BÀI TOÁN", "Xe điện du lịch 14 chỗ xuất phát từ Ga Đà Lạt, ghé các điểm khách chọn rồi quay về Ga."],
  ["ĐỊA HÌNH", "Các điểm cao từ 1.123 m (thác Prenn) tới 1.619 m (đồi chè Cầu Đất); Ga 1.504 m. Leo dốc tốn điện."],
@@ -39,10 +39,10 @@ card(s, 0.6, 1.7, 4.6, 4.95, "@ctx");
   T(s, a, { x: 6.45, y: y + 0.1, w: 3.0, h: 0.66, fontFace: SERIF, fontSize: 16, bold: true, color: NAVY, valign: "middle" });
   T(s, b, { x: 9.5, y: y + 0.1, w: 3.1, h: 0.66, fontSize: 14, color: TEAL, valign: "middle" });
 });
-s.addNotes("Bài toán: mỗi ngày nhà xe nhận danh sách điểm khách muốn đi, cần quyết định thứ tự. Đà Lạt nhiều đèo dốc nên chi phí đo bằng điện năng theo địa hình. Bên phải là năm yêu cầu của học phần và nơi đồ án đáp ứng.");
+s.addNotes("[1:00] Bài toán: mỗi ngày nhà xe nhận danh sách điểm khách muốn đi, cần quyết định thứ tự. Đà Lạt nhiều đèo dốc nên chi phí đo bằng điện năng theo địa hình. Bên phải là năm yêu cầu của học phần và nơi đồ án đáp ứng.");
 
 // ============ 3. DỮ LIỆU ============
-s = content("MODELLING  ·  MÔ HÌNH HÓA", "1. Dữ liệu thật: 28 điểm, đường bộ OSRM, độ cao DEM");
+s = content("PHẦN 1  ·  BÀI TOÁN & MÔ HÌNH HÓA", "Dữ liệu thật: 28 điểm, đường bộ OSRM, độ cao DEM");
 img(s, "ban_do.png", 0.68, 1.68, 5.3, 4.77, "@map");
 table(s, ["Dữ liệu", "Nguồn", "Kích thước"], [["Tọa độ 28 điểm", "OpenStreetMap / Nominatim", "28"], ["km, phút đường ô tô (có hướng)", "OSRM", "28 × 28"],
   ["Mét leo / xuống dọc đường", "Copernicus DEM 90 m (Open-Meteo), mẫu mỗi 200 m", "378 cặp"], ["Hình dạng tuyến", "OSRM route", "91 chặng"]],
@@ -51,10 +51,10 @@ mint(s, 6.3, 4.1, 6.43, 2.35, "@note3");
 T(s, [B("Ví dụ bất đối xứng: ", TEAL), R("GA → thác Prenn 13,7 km, leo 87 m; chiều về 12,3 km nhưng phải leo 456 m.", { breakLine: true }), R(" ", { breakLine: true }),
   B("Đường đèo lên xuống: ", TEAL), R(`trung bình mỗi km đường bộ phải leo thêm ~${vn(SC.beta, 0)} m ngoài chênh cao hai đầu.`)], { x: 6.55, y: 4.3, w: 6.0, h: 2.0, fontSize: 15, color: INK, valign: "middle" });
 T(s, "Truy xuất 23/12/2026, lưu sẵn trong data/ nên chạy lại không cần mạng.", { x: 6.3, y: 6.6, w: 6.43, h: 0.3, fontSize: 10, color: MUTE, italic: true });
-s.addNotes("Dữ liệu đều là số đo thật: tọa độ từ OpenStreetMap, ma trận quãng đường và thời gian đường ô tô từ OSRM, độ cao lấy mẫu mỗi 200 mét dọc tuyến trên mô hình số độ cao Copernicus. Ma trận có hướng: đi xuống thác Prenn chỉ leo 87 mét, nhưng về phải leo 456 mét.");
+s.addNotes("[0:45] Dữ liệu đều là số đo thật: tọa độ từ OpenStreetMap, ma trận quãng đường và thời gian đường ô tô từ OSRM, độ cao lấy mẫu mỗi 200 mét dọc tuyến trên mô hình số độ cao Copernicus. Ma trận có hướng: đi xuống thác Prenn chỉ leo 87 mét, nhưng về phải leo 456 mét.");
 
 // ============ 4. MÔ HÌNH ĐIỆN NĂNG ============
-s = content("MODELLING  ·  MÔ HÌNH HÓA", "Chi phí: điện năng theo địa hình, chỉ hai hệ số");
+s = content("PHẦN 1  ·  BÀI TOÁN & MÔ HÌNH HÓA", "Chi phí: điện năng theo địa hình, chỉ hai hệ số");
 card(s, 0.6, 1.7, 6.0, 2.1, "@phy");
 T(s, "E(i, j) = 0,14·km + 0,0083·mét leo", { x: 0.8, y: 1.95, w: 5.6, h: 0.6, fontFace: SERIF, fontSize: 24, bold: true, color: NAVY, align: "center" });
 T(s, "100 m leo ≈ 0,83 kWh ≈ 6 km đường bằng", { x: 0.8, y: 2.6, w: 5.6, h: 0.45, fontSize: 18, bold: true, color: TEAL, align: "center" });
@@ -67,20 +67,20 @@ img(s, "do_cao.png", 6.95, 1.78, 5.7, 2.28, "@elev");
   T(s, h, { x: 1.7, y: y + 0.12, w: 3.8, h: 0.76, fontFace: SERIF, fontSize: 18, bold: true, color: NAVY, valign: "middle" });
   T(s, d, { x: 5.6, y: y + 0.12, w: 7.0, h: 0.76, fontSize: 15, color: INK, valign: "middle" });
 });
-s.addNotes("Để đơn giản, chi phí chặng chỉ dùng hai hệ số: 0,14 kWh mỗi km và 0,0083 kWh mỗi mét leo; dễ nhớ là 100 mét leo tương đương 6 km đường bằng. Bài toán là tìm thứ tự đi qua n điểm và về Ga sao cho tổng điện năng nhỏ nhất: TSP có hướng, NP-khó.");
+s.addNotes("[0:45] Để đơn giản, chi phí chặng chỉ dùng hai hệ số: 0,14 kWh mỗi km và 0,0083 kWh mỗi mét leo; dễ nhớ là 100 mét leo tương đương 6 km đường bằng. Bài toán là tìm thứ tự đi qua n điểm và về Ga sao cho tổng điện năng nhỏ nhất: TSP có hướng, NP-khó.");
 
 // ============ 5. G1 ============
-s = content("ALGORITHMS  ·  THUẬT TOÁN", "2. G1 – Greedy Algorithm (láng giềng gần nhất)");
+s = content("PHẦN 2  ·  THUẬT TOÁN & MÃ GIẢ", "G1 – Greedy Algorithm (láng giềng gần nhất)");
 code(s, 0.6, 1.7, 7.0, 3.6, "Mã giả G1", ["G1(V, km):", "  tour ← [GA]; cur ← GA; left ← V", "  while left ≠ ∅:", { t: "    j* ← argmin_{j∈left} km(cur, j)", hl: "amber" }, "    tour.append(j*); left ← left∖{j*}", "    cur ← j*", "  tour.append(GA)      # quay về Ga", "  return tour"], 15);
 card(s, 7.9, 1.7, 4.83, 3.6, "@why");
 T(s, [B("Vì sao chọn?", NAVY), R("", { breakLine: true }), R("Heuristic kinh điển, tự nhiên nhất: “đi tới chỗ gần nhất chưa đến” – đúng cách một tài xế làm khi không có công cụ.", { breakLine: true }), R(" ", { breakLine: true }),
   B("Điểm yếu: cận thị", RED), R(" – bỏ lại điểm xa, cuối cùng phải đi chặng rất dài về Ga.")], { x: 8.15, y: 1.95, w: 4.35, h: 3.2, fontSize: 15 });
 mint(s, 0.6, 5.55, 12.13, 1.2, "@g1c");
 T(s, [B("Độ phức tạp: ", TEAL), R("n bước, bước k quét n − k + 1 điểm  ⇒  T(n) = n(n+1)/2 = "), B("O(n²)", NAVY), R("; bộ nhớ phụ O(n).")], { x: 0.85, y: 5.7, w: 11.6, h: 0.9, fontSize: 17, valign: "middle" });
-s.addNotes("G1 là láng giềng gần nhất: mỗi bước đi tới điểm chưa thăm gần nhất theo km. Đây là mốc so sánh tự nhiên. Điểm yếu đã biết là cận thị: các điểm xa bị bỏ lại tới cuối, rồi phải chạy một chặng dài về Ga. Độ phức tạp O(n bình phương).");
+s.addNotes("[0:45] G1 là láng giềng gần nhất: mỗi bước đi tới điểm chưa thăm gần nhất theo km. Đây là mốc so sánh tự nhiên. Điểm yếu đã biết là cận thị: các điểm xa bị bỏ lại tới cuối, rồi phải chạy một chặng dài về Ga. Độ phức tạp O(n bình phương).");
 
 // ============ 6. G2 ============
-s = content("ALGORITHMS  ·  THUẬT TOÁN", "G2 – Return-Aware Greedy: nhìn trước đường về Ga");
+s = content("PHẦN 2  ·  THUẬT TOÁN & MÃ GIẢ", "G2 – Return-Aware Greedy: nhìn trước đường về Ga");
 card(s, 0.6, 1.7, 12.13, 1.05, "@g2f");
 T(s, "điểm(j) = km(cur, j)  −  λ · km(j, GA)", { x: 0.8, y: 1.8, w: 11.7, h: 0.85, fontFace: SERIF, fontSize: 28, bold: true, color: NAVY, align: "center", valign: "middle" });
 code(s, 0.6, 3.0, 6.6, 3.75, "Mã giả G2", ["G2(V, km, λ):", "  back[j] ← km(j, GA)     # O(n), 1 lần", "  tour ← [GA]; cur ← GA; left ← V", "  while left ≠ ∅:", { t: "    j* ← argmin km(cur,j) − λ·back[j]", hl: "amber" }, "    tour.append(j*); left ← left∖{j*}", "    cur ← j*", "  tour.append(GA); return tour"], 14);
@@ -90,10 +90,10 @@ code(s, 0.6, 3.0, 6.6, 3.75, "Mã giả G2", ["G2(V, km, λ):", "  back[j] ← k
   T(s, h, { x: 7.7, y: y + 0.12, w: 4.8, h: 0.32, fontSize: 15, bold: true, color: i === 1 ? AMBER : TEAL });
   T(s, d, { x: 7.7, y: y + 0.45, w: 4.8, h: 0.6, fontSize: 13.5 });
 });
-s.addNotes("G2 do nhóm đề xuất: điểm số bằng khoảng cách tới điểm j trừ lambda lần khoảng cách từ j về Ga. Điểm xa Ga được ưu tiên khi đang ở gần nó, nên lộ trình đi ra xa trước rồi quay dần về. Lambda bằng 0 thì G2 chính là G1. Vẫn O(n bình phương).");
+s.addNotes("[0:50] G2 do nhóm đề xuất: điểm số bằng khoảng cách tới điểm j trừ lambda lần khoảng cách từ j về Ga. Điểm xa Ga được ưu tiên khi đang ở gần nó, nên lộ trình đi ra xa trước rồi quay dần về. Lambda bằng 0 thì G2 chính là G1. Vẫn O(n bình phương).");
 
 // ============ 7. VÍ DỤ ============
-s = content("ALGORITHMS  ·  VÍ DỤ CHẠY TAY", "Ví dụ 4 điểm: Chợ, Dinh III, Trúc Lâm, ga cáp treo");
+s = content("PHẦN 2  ·  VÍ DỤ CHẠY TAY", "Ví dụ 4 điểm: Chợ, Dinh III, Trúc Lâm, ga cáp treo");
 img(s, "vi_du.png", 0.68, 1.68, 7.4, 3.5, "@vd");
 table(s, ["Bước", "G1: km(cur, j)", "G2: km − 0,9·km(j, GA)"], [["Tại GA", "CHO 2,50 → CHO", "CT −0,31 → CT"], ["2", "D3 2,79 → D3", "TVTL −1,69 → TVTL"], ["3", "CT 4,48 → CT", "D3 1,05 → D3"], ["4", "TVTL 4,74 → TVTL", "CHO 0,23 → CHO"]],
   { x: 8.4, y: 1.7, w: 4.33, colW: [0.9, 1.6, 1.83], fontSize: 12.5, rowH: 0.42 });
@@ -101,10 +101,10 @@ mint(s, 8.4, 3.95, 4.33, 1.25, "@vdk");
 T(s, [B("G2 tiết kiệm 23,8% điện", TEAL), R(" (6,44 → 4,91 kWh) và trùng lời giải tối ưu Held–Karp.")], { x: 8.6, y: 4.05, w: 3.95, h: 1.05, fontSize: 14, valign: "middle" });
 card(s, 0.6, 5.5, 12.13, 1.25, "@vdx");
 T(s, [B("G1 ", RED), R("ghé gần trước nên kết thúc ở Trúc Lâm – xa và thấp nhất – rồi leo 7,15 km đèo Prenn về Ga. "), B("G2 ", TEAL), R("thấy Trúc Lâm “xa Ga” nên đi luôn từ ga cáp treo, rồi về qua Dinh III và chợ.")], { x: 0.85, y: 5.62, w: 11.6, h: 1.0, fontSize: 15, valign: "middle" });
-s.addNotes("Ví dụ bốn điểm. G1 đi chợ, Dinh III, ga cáp treo, rồi Thiền viện Trúc Lâm và phải leo đèo Prenn dài về Ga: 6,44 kWh. G2 tại Ga đã thấy ga cáp treo có điểm số âm vì gần mà lại thuận đường ra Trúc Lâm, đi Trúc Lâm trước, rồi về qua Dinh III và chợ: 4,91 kWh, đúng bằng lời giải tối ưu.");
+s.addNotes("[0:50] Ví dụ bốn điểm. G1 đi chợ, Dinh III, ga cáp treo, rồi Thiền viện Trúc Lâm và phải leo đèo Prenn dài về Ga: 6,44 kWh. G2 tại Ga đã thấy ga cáp treo có điểm số âm vì gần mà lại thuận đường ra Trúc Lâm, đi Trúc Lâm trước, rồi về qua Dinh III và chợ: 4,91 kWh, đúng bằng lời giải tối ưu.");
 
 // ============ 8. ĐỘ PHỨC TẠP ============
-s = content("ANALYSIS  ·  PHÂN TÍCH", "3. Độ phức tạp thời gian và bộ nhớ");
+s = content("PHẦN 3  ·  PHÂN TÍCH & DỰ ĐOÁN", "Độ phức tạp thời gian và bộ nhớ");
 table(s, ["Thuật toán", "Thời gian", "Bộ nhớ phụ", "Ghi chú"], [["G1 Greedy", "O(n²)", "O(n)", "Σ (n − k + 1) phép so sánh"], ["G2 Return-Aware", "O(n) + O(n²) = O(n²)", "O(n)", "thêm back[j] và một phép trừ mỗi ứng viên"], ["Held–Karp", "O(n²·2ⁿ)", "O(n·2ⁿ)", "tối ưu; chỉ dùng n ≤ 12 để đối chứng"]],
   { x: 0.6, y: 1.75, w: 12.13, colW: [2.6, 3.2, 1.8, 4.53], fontSize: 15, rowH: 0.55 }, { 1: TEAL });
 [["Tính hợp lệ", "Mỗi vòng lấy đúng 1 điểm khỏi left ⇒ mọi điểm có mặt đúng một lần, đầu cuối là GA (is_valid_tour kiểm tra lại: 0 vi phạm)."], ["Không bảo đảm tối ưu", "Ví dụ 4 điểm: G1 6,44 kWh so với tối ưu 4,91 kWh. Tỉ số xấu nhất của láng giềng gần nhất có thể tăng theo log n."]].forEach(([h, d], i) => {
@@ -114,25 +114,25 @@ table(s, ["Thuật toán", "Thời gian", "Bộ nhớ phụ", "Ghi chú"], [["G1
   T(s, h, { x: x + 1.05, y: 4.45, w: 4.6, h: 0.6, fontFace: SERIF, fontSize: 18, bold: true, color: NAVY, valign: "middle" });
   T(s, d, { x: x + 0.3, y: 5.2, w: 5.4, h: 1.4, fontSize: 14.5 });
 });
-s.addNotes("Hai thuật toán tham lam cùng O(n bình phương), bộ nhớ phụ O(n). Held–Karp là quy hoạch động trên tập con, O(n bình phương nhân 2 mũ n), chỉ dùng để đo khoảng cách tới tối ưu trên bộ nhỏ. Cả hai tham lam luôn cho lộ trình hợp lệ nhưng không bảo đảm tối ưu.");
+s.addNotes("[0:45] Hai thuật toán tham lam cùng O(n bình phương), bộ nhớ phụ O(n). Held–Karp là quy hoạch động trên tập con, O(n bình phương nhân 2 mũ n), chỉ dùng để đo khoảng cách tới tối ưu trên bộ nhỏ. Cả hai tham lam luôn cho lộ trình hợp lệ nhưng không bảo đảm tối ưu.");
 
 // ============ 9. DỰ ĐOÁN ============
-s = content("ANALYSIS  ·  DỰ ĐOÁN TRƯỚC THỰC NGHIỆM", "Năm giả thuyết nêu trước khi chạy thực nghiệm");
+s = content("PHẦN 3  ·  DỰ ĐOÁN TRƯỚC THỰC NGHIỆM", "Năm giả thuyết nêu trước khi chạy thực nghiệm");
 table(s, ["#", "Dự đoán", "Lý do", "Điều kiện"], [["H1", "G2 ít điện năng, ít km hơn G1", "Tránh chặng về dài", "Điểm phân tán quanh Ga"], ["H2", "Lợi thế G2 tăng theo n", "Càng nhiều điểm G1 càng bỏ sót điểm xa", "Điểm cùng một vùng"],
   ["H3", "Cùng O(n²); G2 chậm hơn 1,5–2 lần", "Thêm phép trừ, tra back[j]", "Hệ số góc log–log ≈ 2"], ["H4", "G2 gần tối ưu hơn G1", "Khắc phục đúng điểm yếu cận thị", "Bộ nhỏ n ≤ 11"], ["H5", "Bỏ qua độ leo ⇒ ước tính điện thấp hơn nhiều", "100 m leo ≈ 6 km", "Có điểm khác độ cao Ga"]],
   { x: 0.6, y: 1.75, w: 12.13, colW: [0.7, 4.1, 3.9, 3.43], fontSize: 14.5, rowH: 0.62 }, { 0: AMBER });
-s.addNotes("Đây là năm dự đoán nhóm nêu trước khi chạy, kèm điều kiện để dự đoán đúng. Cuối phần thực nghiệm sẽ đối chiếu lại từng giả thuyết.");
+s.addNotes("[0:45] Đây là năm dự đoán nhóm nêu trước khi chạy, kèm điều kiện để dự đoán đúng. Cuối phần thực nghiệm sẽ đối chiếu lại từng giả thuyết.");
 
 // ============ 10. CHƯƠNG TRÌNH ============
-s = content("PROGRAM  ·  CHƯƠNG TRÌNH", "4. Kho Git tsp-dalat – tái tạo bằng một lệnh");
+s = content("PHẦN 3  ·  MÔ TẢ CHƯƠNG TRÌNH", "Kho Git tsp-dalat – tái tạo bằng một lệnh");
 code(s, 0.6, 1.7, 6.6, 5.05, "Cấu trúc", ["tsp-dalat/", "├ run_all.py   kiểm thử → TN → hình", "├ demo.py      demo vài giây", "├ data/        dữ liệu thật đã lưu", { t: "├ src/algorithms.py  G1, G2, HK", hl: "amber" }, "├ src/model.py       điện năng", "├ src/experiments.py thống kê", "├ src/plots.py       hình", "├ map/         bản đồ tương tác", "├ tests/       6 kiểm thử", "└ results/, figures/"], 14);
 code(s, 7.5, 1.7, 5.23, 2.3, "Chạy", ["pip install -r requirements.txt", { t: "python run_all.py", hl: "amber" }, "python map/make_html.py"], 15);
 card(s, 7.5, 4.25, 5.23, 2.5, "@prg");
 T(s, [B("Python 3 · numpy · scipy · matplotlib", NAVY), R("", { breakLine: true }), R("• Seed cố định: km, kWh, p-value tái tạo chính xác", { breakLine: true }), R("• Kiểm thử: λ = 0 ⇒ G2 = G1; Held–Karp = vét cạn với n ≤ 7", { breakLine: true }), R("• Thời gian toàn bộ ≈ 15 giây")], { x: 7.75, y: 4.45, w: 4.8, h: 2.2, fontSize: 14 });
-s.addNotes("Toàn bộ mã nguồn trong kho Git tsp-dalat. Một lệnh run_all.py chạy kiểm thử, toàn bộ thực nghiệm và vẽ hình trong khoảng 15 giây. Dữ liệu thật đã lưu sẵn nên chạy lại không cần mạng.");
+s.addNotes("[0:30] Toàn bộ mã nguồn trong kho Git tsp-dalat. Một lệnh run_all.py chạy kiểm thử, toàn bộ thực nghiệm và vẽ hình trong khoảng 15 giây. Dữ liệu thật đã lưu sẵn nên chạy lại không cần mạng.");
 
 // ============ 11. THIẾT KẾ TN ============
-s = content("EXPERIMENTS  ·  THỰC NGHIỆM", "5. Cấu hình máy và thiết kế thực nghiệm");
+s = content("PHẦN 4  ·  THỰC NGHIỆM & KIỂM ĐỊNH", "Cấu hình máy và thiết kế thực nghiệm");
 table(s, ["Thành phần", "Cấu hình"], [["CPU", "Intel Xeon 2,10 GHz, 2 vCPU"], ["RAM", "7,8 GB"], ["HĐH", "Linux 6.18 x86_64"], ["Phần mềm", "Python 3.13; numpy 2.5; scipy 1.18"], ["Đo", "perf_counter, trung vị 5 lần"]],
   { x: 0.6, y: 1.75, w: 5.6, colW: [1.6, 4.0], fontSize: 14, rowH: 0.5 });
 [["Tách dữ liệu", "24 bộ tinh chỉnh λ (seed 1000+) ≠ 120 bộ kiểm định (seed 2000+)"], ["Cặp đôi", "G1, G2 chạy cùng tập điểm ⇒ 120 cặp; 4 cỡ n = 6, 10, 15, 20"], ["Chỉ tiêu", "Điện năng (chính), km, mét leo, ms"], ["Kiểm định", "Wilcoxon dấu-hạng, α = 0,05, r = Z/√N; Friedman + Holm"]].forEach(([h, d], i) => {
@@ -142,37 +142,37 @@ table(s, ["Thành phần", "Cấu hình"], [["CPU", "Intel Xeon 2,10 GHz, 2 vCPU
   T(s, h, { x: 7.5, y: y + 0.12, w: 5.0, h: 0.34, fontSize: 15, bold: true, color: TEAL });
   T(s, d, { x: 7.5, y: y + 0.48, w: 5.1, h: 0.55, fontSize: 13.5 });
 });
-s.addNotes("Máy thực nghiệm là máy ảo 2 vCPU. Dữ liệu tinh chỉnh và dữ liệu kiểm định tách riêng để tránh rò rỉ. Mỗi bộ là một tập điểm thật chọn ngẫu nhiên; G1 và G2 chạy trên cùng bộ nên dùng Wilcoxon cặp đôi.");
+s.addNotes("[0:45] Máy thực nghiệm là máy ảo 2 vCPU. Dữ liệu tinh chỉnh và dữ liệu kiểm định tách riêng để tránh rò rỉ. Mỗi bộ là một tập điểm thật chọn ngẫu nhiên; G1 và G2 chạy trên cùng bộ nên dùng Wilcoxon cặp đôi.");
 
 // ============ 12. TINH CHỈNH ============
-s = content("EXPERIMENTS  ·  TINH CHỈNH THAM SỐ", `Tinh chỉnh λ trên 24 bộ: λ* = ${vn(LAM)}`);
+s = content("PHẦN 4  ·  TINH CHỈNH THAM SỐ", `Tinh chỉnh λ trên 24 bộ: λ* = ${vn(LAM)}`);
 img(s, "tinh_chinh.png", 0.68, 1.68, 8.3, 3.94, "@tune");
 const T0 = RS.tuning["0.0"], TS = RS.tuning[String(LAM)];
 mint(s, 9.3, 1.7, 3.43, 3.95, "@tunek");
 T(s, [B("λ = 0 (G1)", RED), R(`: ${vn(T0[0], 2)} kWh`, { breakLine: true }), B(`λ* = ${vn(LAM)}`, TEAL), R(`: ${vn(TS[0], 2)} kWh`, { breakLine: true }), R(" ", { breakLine: true }), R(`Giảm ${vn((1 - TS[3]) * 100)}% trên dữ liệu tinh chỉnh. λ nhỏ chưa đủ kéo ra điểm xa; λ lớn làm G2 nhảy giữa các điểm xa Ga.`)], { x: 9.5, y: 1.9, w: 3.05, h: 3.6, fontSize: 15, valign: "middle" });
 T(s, "Lưới λ ∈ {0; 0,2; 0,4; 0,5; …; 1,5}; chọn λ* cực tiểu điện năng trung bình. Mọi λ từ 0,4 tới 1,5 đều tốt hơn G1.", { x: 0.6, y: 5.95, w: 12.13, h: 0.7, fontSize: 15, color: INK });
-s.addNotes("Tinh chỉnh lambda trên 24 bộ riêng. Đường cong có dạng chữ U: lambda nhỏ chưa đủ, lambda lớn quá thì nhảy qua lại. Chọn lambda sao bằng 0,9.");
+s.addNotes("[0:40] Tinh chỉnh lambda trên 24 bộ riêng. Đường cong có dạng chữ U: lambda nhỏ chưa đủ, lambda lớn quá thì nhảy qua lại. Chọn lambda sao bằng 0,9.");
 
 // ============ 13. KẾT QUẢ CHÍNH ============
-s = content("EXPERIMENTS  ·  KẾT QUẢ CHÍNH", `G2 giảm ${gain(ALL.kwh_g1, ALL.kwh_g2)}% điện năng, ${gain(ALL.km_g1, ALL.km_g2)}% quãng đường`);
+s = content("PHẦN 4  ·  KẾT QUẢ CHÍNH", `G2 giảm ${gain(ALL.kwh_g1, ALL.kwh_g2)}% điện năng, ${gain(ALL.km_g1, ALL.km_g2)}% quãng đường`);
 table(s, ["Cỡ", "n", "kWh G1", "kWh G2", "Δ", "km G1", "km G2"], [["S", "6"], ["M", "10"], ["L", "15"], ["XL", "20"], ["Tất cả", "6–20"]].map(([c, n]) => { const x = M[c]; return [c, n, vn(x.kwh_g1, 2), vn(x.kwh_g2, 2), "−" + gain(x.kwh_g1, x.kwh_g2) + "%", vn(x.km_g1, 1), vn(x.km_g2, 1)]; }),
   { x: 0.6, y: 1.75, w: 6.4, colW: [1.0, 0.7, 1.0, 1.0, 0.9, 0.9, 0.9], fontSize: 13.5, rowH: 0.5 }, { 4: TEAL });
 img(s, "ket_qua.png", 7.3, 1.75, 5.35, 1.95, "@box");
 mint(s, 0.6, 4.95, 12.13, 1.8, "@resk");
 T(s, [B("Mức tiết kiệm tăng theo n: ", TEAL), R(`${gain(M.S.kwh_g1, M.S.kwh_g2)}% (6 điểm) → ${gain(M.XL.kwh_g1, M.XL.kwh_g2)}% (20 điểm). Mét leo giảm ${gain(ALL.leo_g1, ALL.leo_g2)}%.`, { breakLine: true }),
   B("Đổi lại: ", AMBER), R(`G2 chậm hơn ~${vn(ALL.ms_g2 / ALL.ms_g1, 1)} lần, nhưng cả hai dưới 0,1 ms với 20 điểm.`)], { x: 0.85, y: 5.1, w: 11.6, h: 1.5, fontSize: 16, valign: "middle" });
-s.addNotes("Trên 120 bộ kiểm định, G2 giảm trung bình 9,6 phần trăm điện năng và 11,2 phần trăm quãng đường. Lợi thế tăng theo số điểm. Hình bên phải là phần trăm thay đổi trên từng bộ: hộp nằm dưới 0 nghĩa là G2 tốt hơn.");
+s.addNotes("[0:45] Trên 120 bộ kiểm định, G2 giảm trung bình 9,6 phần trăm điện năng và 11,2 phần trăm quãng đường. Lợi thế tăng theo số điểm. Hình bên phải là phần trăm thay đổi trên từng bộ: hộp nằm dưới 0 nghĩa là G2 tốt hơn.");
 
 // ============ 14. WILCOXON ============
-s = content("EXPERIMENTS  ·  KIỂM ĐỊNH", "Wilcoxon cặp đôi (α = 0,05): bác H0 ở mọi cỡ");
+s = content("PHẦN 4  ·  KIỂM ĐỊNH", "Wilcoxon cặp đôi (α = 0,05): bác H0 ở mọi cỡ");
 table(s, ["Cỡ", "Chỉ tiêu", "G2 tốt / hòa / kém", "p (hai phía)", "r", "Kết luận"],
   RS.wilcoxon.filter((d) => d.metric.startsWith("điện") || (d.co === "Tất cả" && !d.metric.startsWith("độ cao"))).map((d) => [d.co, d.metric.split(" (")[0], `${d.thang} / ${d.hoa} / ${d.thua}`, sci(d.p_2phia), vn(d.r, 2), d.metric.includes("ms") ? "G1 nhanh hơn" : "Bác H0"]),
   { x: 0.6, y: 1.75, w: 12.13, colW: [1.4, 2.6, 2.4, 2.2, 1.2, 2.33], fontSize: 14, rowH: 0.5 }, { 5: TEAL });
 T(s, `Gộp 120 bộ: G2 tốt hơn ở ${WX("Tất cả", "điện").thang} bộ; r ≈ ${vn(WX("Tất cả", "điện").r, 2)} – hiệu ứng lớn (ngưỡng 0,5). Với thời gian chạy, kiểm định có ý nghĩa theo chiều ngược lại.`, { x: 0.6, y: 6.05, w: 12.13, h: 0.65, fontSize: 15 });
-s.addNotes("Kiểm định Wilcoxon dấu-hạng cặp đôi ở mức 0,05: ở mọi cỡ p nhỏ hơn 0,05 nên bác bỏ giả thuyết không. Gộp 120 bộ, G2 tốt hơn ở 113 bộ, cỡ hiệu ứng khoảng 0,85, mức lớn. Về thời gian thì G1 nhanh hơn.");
+s.addNotes("[0:45] Kiểm định Wilcoxon dấu-hạng cặp đôi ở mức 0,05: ở mọi cỡ p nhỏ hơn 0,05 nên bác bỏ giả thuyết không. Gộp 120 bộ, G2 tốt hơn ở 113 bộ, cỡ hiệu ứng khoảng 0,85, mức lớn. Về thời gian thì G1 nhanh hơn.");
 
 // ============ 15. FRIEDMAN ============
-s = content("EXPERIMENTS  ·  ĐỐI CHỨNG", "Friedman 4 cấu hình: cải thiện đến từ đâu?");
+s = content("PHẦN 4  ·  ĐỐI CHỨNG", "Friedman 4 cấu hình: cải thiện đến từ đâu?");
 table(s, ["Cấu hình", "Ý nghĩa", "Hạng TB", "kWh TB"], Object.keys(FR.ranks).map((k) => [k.replace("λ*=" + LAM, "λ* = " + vn(LAM)).replace("λ=" + RS.lam_kwh, "λ = " + vn(RS.lam_kwh)),
   { "G1": "láng giềng gần nhất theo km", "G1-kWh": "láng giềng gần nhất theo kWh" }[k] || (k.startsWith("G2-kWh") ? "G2 tính điểm trên kWh địa hình" : "G2 tính điểm trên km"), vn(FR.ranks[k], 2), vn(FR.mean[k], 2)]),
   { x: 0.6, y: 1.75, w: 7.6, colW: [2.1, 3.3, 1.0, 1.2], fontSize: 14, rowH: 0.55 }, { 2: TEAL });
@@ -183,18 +183,18 @@ T(s, `χ²_F = ${vn(FR.chi2, 1)}, p = ${sci(FR.p)}; hậu kiểm Wilcoxon + Holm
   T(s, h, { x: 8.75, y: y + 0.2, w: 3.8, h: 0.6, fontFace: SERIF, fontSize: 17, bold: true, color: i ? TEAL : RED });
   T(s, d, { x: 8.75, y: y + 0.85, w: 3.8, h: 0.9, fontSize: 14.5 });
 });
-s.addNotes("Để biết phần nào của G2 có tác dụng, nhóm so sánh bốn cấu hình. Chỉ thay thước đo chọn điểm từ km sang kWh thì không cải thiện. Cải thiện đến từ ý tưởng nhìn trước đường về; tính điểm theo km cho kết quả tốt nhất, vì độ leo đo từ DEM có nhiễu và tổng độ leo của lộ trình khép kín gần như cố định.");
+s.addNotes("[0:45] Để biết phần nào của G2 có tác dụng, nhóm so sánh bốn cấu hình. Chỉ thay thước đo chọn điểm từ km sang kWh thì không cải thiện. Cải thiện đến từ ý tưởng nhìn trước đường về; tính điểm theo km cho kết quả tốt nhất, vì độ leo đo từ DEM có nhiễu và tổng độ leo của lộ trình khép kín gần như cố định.");
 
 // ============ 16. THỜI GIAN ============
-s = content("EXPERIMENTS  ·  THỜI GIAN CHẠY", `Thời gian: G1, G2 bậc hai; Held–Karp hàm mũ`);
+s = content("PHẦN 4  ·  THỜI GIAN CHẠY", `Thời gian: G1, G2 bậc hai; Held–Karp hàm mũ`);
 img(s, "thoi_gian.png", 0.68, 1.68, 8.6, 3.13, "@time");
 mint(s, 9.6, 1.7, 3.13, 3.1, "@timek");
 T(s, [B("Hệ số góc log–log", TEAL), R("", { breakLine: true }), R(`G1 ≈ ${vn(SC.slope_g1, 2)} · G2 ≈ ${vn(SC.slope_g2, 2)}`, { breakLine: true }), R("≈ 2 ⇒ khớp O(n²)", { breakLine: true }), R(" ", { breakLine: true }), B("Held–Karp", AMBER), R(`: 12 điểm ${vn(SC.hk[SC.hk.length - 1].ms, 1)} ms, mỗi điểm thêm ×2,5`)], { x: 9.8, y: 1.85, w: 2.8, h: 2.85, fontSize: 14.5, valign: "middle" });
 table(s, ["n", ...SC.rows.map((r) => r.n.toLocaleString("vi-VN"))], [["ms G1", ...SC.rows.map((r) => vn(r.ms_g1, 1))], ["ms G2", ...SC.rows.map((r) => vn(r.ms_g2, 1))]], { x: 0.6, y: 5.15, w: 12.13, colW: [1.63, 2.1, 2.1, 2.1, 2.1, 2.1], fontSize: 14, rowH: 0.45 });
-s.addNotes("Đo thời gian trên bộ tổng hợp tới 1.600 điểm: hệ số góc log–log gần 2, đúng O(n bình phương), G2 chậm hơn hằng số. Held–Karp tăng theo hàm mũ, mỗi điểm thêm gấp khoảng 2,5 lần, nên chỉ dùng cho bộ nhỏ.");
+s.addNotes("[0:35] Đo thời gian trên bộ tổng hợp tới 1.600 điểm: hệ số góc log–log gần 2, đúng O(n bình phương), G2 chậm hơn hằng số. Held–Karp tăng theo hàm mũ, mỗi điểm thêm gấp khoảng 2,5 lần, nên chỉ dùng cho bộ nhỏ.");
 
 // ============ 17. TỐI ƯU + ĐỊA HÌNH ============
-s = content("EXPERIMENTS  ·  SO VỚI TỐI ƯU", "So với tối ưu, và vai trò của địa hình");
+s = content("PHẦN 4  ·  SO VỚI TỐI ƯU", "So với tối ưu, và vai trò của địa hình");
 img(s, "sai_lech.png", 0.68, 1.68, 6.2, 2.79, "@gap");
 mint(s, 0.6, 4.75, 6.36, 2.0, "@gapk");
 T(s, [B(`Trên ${OP.N} bộ 5–11 điểm`, TEAL), R("", { breakLine: true }), R(`G1 vượt tối ưu ${vn(OP.gap_g1)}% (tối đa ${vn(OP.max_g1)}%)`, { breakLine: true }), R(`G2 chỉ ${vn(OP.gap_g2)}% (tối đa ${vn(OP.max_g2)}%)`)], { x: 0.85, y: 4.9, w: 5.9, h: 1.7, fontSize: 16, valign: "middle" });
@@ -205,38 +205,32 @@ T(s, [B(`Trên ${OP.N} bộ 5–11 điểm`, TEAL), R("", { breakLine: true }), 
   T(s, h, { x: 8.25, y: y + 0.25, w: 4.3, h: 0.6, fontFace: SERIF, fontSize: 17, bold: true, color: NAVY, valign: "middle" });
   T(s, d, { x: 7.5, y: y + 0.95, w: 5.0, h: 1.3, fontSize: 14.5 });
 });
-s.addNotes("So với lời giải tối ưu Held–Karp trên 300 bộ nhỏ, G2 chỉ vượt 3,6 phần trăm, G1 vượt 10,5 phần trăm. Về địa hình có hai điều: bỏ qua độ leo thì ước tính điện thấp gần một nửa, nhưng thứ tự tối ưu theo km gần như trùng thứ tự tối ưu theo điện năng.");
-
-// ============ 18. CASE STUDY ============
-s = content("EXPERIMENTS  ·  CASE STUDY", "Tour một ngày 12 điểm nổi tiếng");
-img(s, "case_study.png", 0.98, 1.62, 11.4, 4.56, "@case");
-T(s, `Trên bộ này G2 chỉ hơn G1 ${gain(CS.G1.kwh, CS.G2.kwh)}% – kết luận phải dựa trên kiểm định nhiều bộ, không dựa trên một ví dụ.`, { x: 0.6, y: 6.55, w: 12.13, h: 0.36, fontSize: 13 });
-s.addNotes("Case study tour 12 điểm nổi tiếng. Trên bộ cụ thể này G2 chỉ tốt hơn G1 một phần trăm và còn cách tối ưu khoảng 5 phần trăm. Đây là lý do kết luận phải dựa trên kiểm định trên nhiều bộ dữ liệu, không dựa trên một ví dụ.");
+s.addNotes("[0:40] So với lời giải tối ưu Held–Karp trên 300 bộ nhỏ, G2 chỉ vượt 3,6 phần trăm, G1 vượt 10,5 phần trăm. Về địa hình có hai điều: bỏ qua độ leo thì ước tính điện thấp gần một nửa, nhưng thứ tự tối ưu theo km gần như trùng thứ tự tối ưu theo điện năng.");
 
 // ============ 19. ĐỐI CHIẾU ============
-s = content("EXPERIMENTS  ·  ĐỐI CHIẾU DỰ ĐOÁN", "Cả năm dự đoán đều được xác nhận");
+s = content("PHẦN 4  ·  ĐỐI CHIẾU DỰ ĐOÁN", "Cả năm dự đoán đều được xác nhận");
 table(s, ["#", "Dự đoán", "Kết quả", "Đánh giá"], [["H1", "G2 ít điện, ít km hơn", `−${gain(ALL.kwh_g1, ALL.kwh_g2)}% kWh, −${gain(ALL.km_g1, ALL.km_g2)}% km; p = ${sci(WX("Tất cả", "điện").p_2phia)}`, "Đúng"],
   ["H2", "Lợi thế tăng theo n", `${gain(M.S.kwh_g1, M.S.kwh_g2)}% → ${gain(M.M.kwh_g1, M.M.kwh_g2)}% → ${gain(M.L.kwh_g1, M.L.kwh_g2)}% → ${gain(M.XL.kwh_g1, M.XL.kwh_g2)}%`, "Đúng"],
   ["H3", "O(n²); G2 chậm hơn 1,5–2 lần", `Hệ số góc ${vn(SC.slope_g1, 2)} / ${vn(SC.slope_g2, 2)}; G2/G1 ≈ ${vn(ALL.ms_g2 / ALL.ms_g1, 1)}`, "Đúng"],
   ["H4", "G2 gần tối ưu hơn", `${vn(OP.gap_g1)}% → ${vn(OP.gap_g2)}%`, "Đúng"], ["H5", "Bỏ qua độ leo ước tính thấp", `Thấp hơn ${vn(FL.under)}%`, "Đúng"]],
   { x: 0.6, y: 1.75, w: 12.13, colW: [0.7, 3.8, 5.8, 1.83], fontSize: 15, rowH: 0.62 }, { 3: TEAL });
-s.addNotes("Đối chiếu năm dự đoán ban đầu: cả năm đều đúng. Kèm theo một phát hiện thêm: địa hình quan trọng cho ước tính điện năng nhưng ít ảnh hưởng tới thứ tự đi tốt nhất.");
+s.addNotes("[0:30] Đối chiếu năm dự đoán ban đầu: cả năm đều đúng. Kèm theo một phát hiện thêm: địa hình quan trọng cho ước tính điện năng nhưng ít ảnh hưởng tới thứ tự đi tốt nhất.");
 
 // ============ 20. DEMO ============
-s = content("DEMO  ·  TẠI CHỖ", "Demo: bản đồ tương tác và demo.py");
+s = content("PHẦN 4  ·  DEMO TẠI CHỖ", "Demo: bản đồ tương tác và demo.py");
 card(s, 0.6, 1.7, 6.0, 5.05, "@demo1");
 T(s, [B("Bản đồ tương tác", NAVY), R("", { breakLine: true }), R("map/lo_trinh_tham_quan_da_lat.html – mở bằng trình duyệt, không cần mạng", { breakLine: true }), R(" ", { breakLine: true }),
   R("• Chọn điểm tham quan hoặc bộ mẫu", { breakLine: true }), R("• Kéo λ, chạy từng bước G1 / G2", { breakLine: true }), R("• Xem bảng điểm số mỗi bước", { breakLine: true }), R("• So điện năng với lời giải tối ưu")], { x: 0.85, y: 1.95, w: 5.5, h: 4.6, fontSize: 16 });
 code(s, 6.9, 1.7, 5.83, 5.05, "Dòng lệnh", ["python demo.py", { t: "  # vết chạy ví dụ 4 điểm", hl: "muted" }, "python demo.py 10 7", { t: "  # 10 điểm, seed 7: G1, G2, tối ưu", hl: "muted" }, "", "python run_all.py --quick", { t: "  # toàn bộ thực nghiệm rút gọn", hl: "muted" }], 15);
-s.addNotes("Phần demo: mở bản đồ tương tác, chọn ví dụ 4 điểm, chạy từng bước G1 rồi G2 để thấy G2 chọn ga cáp treo và Trúc Lâm trước. Sau đó chạy demo.py trên dòng lệnh với một bộ ngẫu nhiên.");
+s.addNotes("[1:30] Phần demo: mở bản đồ tương tác, chọn ví dụ 4 điểm, chạy từng bước G1 rồi G2 để thấy G2 chọn ga cáp treo và Trúc Lâm trước. Sau đó chạy demo.py trên dòng lệnh với một bộ ngẫu nhiên.");
 
 // ============ 21. KẾT LUẬN ============
 s = pres.addSlide({ masterName: "DARK" });
 s.addShape(pres.shapes.OVAL, { x: 9.2, y: -1.6, w: 6.2, h: 6.2, fill: { color: TEAL }, line: { color: TEAL }, objectName: "!!orb" });
 s.addShape(pres.shapes.OVAL, { x: 10.3, y: 4.6, w: 2.6, h: 2.6, fill: { type: "none" }, line: { color: AMBER, width: 2.5 }, objectName: "!!ring" });
 s.addShape(pres.shapes.OVAL, { x: 8.7, y: 6.2, w: 0.4, h: 0.4, fill: { color: AMBER }, line: { color: AMBER }, objectName: "!!dot" });
-T(s, "KẾT LUẬN", { x: 0.75, y: 0.8, w: 8, h: 0.4, fontSize: 14, bold: true, color: AMBER, charSpacing: 2, objectName: "!!kicker" });
+T(s, "PHẦN 5  ·  KẾT LUẬN", { x: 0.75, y: 0.8, w: 8, h: 0.4, fontSize: 14, bold: true, color: AMBER, charSpacing: 2, objectName: "!!kicker" });
 T(s, "Nhìn trước đường về: một thay đổi nhỏ, tiết kiệm gần 10% điện năng", { x: 0.75, y: 1.3, w: 8.6, h: 1.6, fontFace: SERIF, fontSize: 32, bold: true, color: WHITE, objectName: "!!title" });
 T(s, [R(`• G2 giảm ${gain(ALL.kwh_g1, ALL.kwh_g2)}% điện năng, ${gain(ALL.km_g1, ALL.km_g2)}% km; p = ${sci(WX("Tất cả", "điện").p_2phia)}, r ≈ ${vn(WX("Tất cả", "điện").r, 2)}`, { breakLine: true }), R(`• Sai lệch so với tối ưu ${vn(OP.gap_g1)}% → ${vn(OP.gap_g2)}%; vẫn O(n²)`, { breakLine: true }),
   R(`• Địa hình chiếm ~${vn(FL.under, 0)}% điện năng nhưng ít đổi thứ tự tối ưu`, { breakLine: true }), R(" ", { breakLine: true }), R("Hướng phát triển: cửa sổ thời gian, giới hạn pin, cải tiến 2-opt, nhiều xe (VRP)", { color: SOFT })], { x: 0.75, y: 3.2, w: 8.4, h: 3.4, fontSize: 18, color: WHITE });
-s.addNotes("Kết luận: chỉ thêm một tham số nhìn trước đường về, G2 tiết kiệm gần 10 phần trăm điện năng so với láng giềng gần nhất, có ý nghĩa thống kê, giữ nguyên độ phức tạp O(n bình phương). Hướng phát triển: cửa sổ thời gian, giới hạn pin, tìm kiếm cục bộ 2-opt và nhiều xe. Em xin cảm ơn thầy cô.");
+s.addNotes("[0:40] Kết luận: chỉ thêm một tham số nhìn trước đường về, G2 tiết kiệm gần 10 phần trăm điện năng so với láng giềng gần nhất, có ý nghĩa thống kê, giữ nguyên độ phức tạp O(n bình phương). Hướng phát triển: cửa sổ thời gian, giới hạn pin, tìm kiếm cục bộ 2-opt và nhiều xe. Em xin cảm ơn thầy cô.");
