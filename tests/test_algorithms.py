@@ -1,6 +1,7 @@
 import itertools, random, unittest
 from src.model import Network, leg_energy, PARAMS
-from src.algorithms import greedy_nn, greedy_return, held_karp, tour_cost, is_valid_tour
+from src.algorithms import greedy_nn, greedy_return, brute_force, tour_cost, is_valid_tour
+from src.instances import make_instance, N_POINTS
 
 NET = Network()
 
@@ -20,29 +21,26 @@ class TestTSP(unittest.TestCase):
         self.assertEqual(NET.UP[1][2], NET.DOWN[2][1])
 
     def test_valid_tours(self):
-        for sd in range(80):
-            V = sorted(random.Random(sd).sample(range(1, NET.n), random.Random(sd).randint(1, 20)))
-            for t in (greedy_nn(V, NET.D), greedy_return(V, NET.D, 0.9), greedy_return(V, NET.E, 0.8)):
+        for sd in range(200):                                                # mọi bộ 4 điểm: lộ trình hợp lệ
+            V = make_instance(sd)
+            self.assertEqual(len(V), N_POINTS)
+            for t in (greedy_nn(V, NET.D), greedy_return(V, NET.D, 0.9)):
                 self.assertTrue(is_valid_tour(t, V))
 
     def test_g2_lambda0_equals_g1(self):
-        for sd in range(50):                                                 # G2 với λ = 0 chính là G1
-            V = sorted(random.Random(sd).sample(range(1, NET.n), 10))
+        for sd in range(200):                                                # G2 với λ = 0 chính là G1
+            V = make_instance(sd)
             self.assertEqual(greedy_nn(V, NET.D), greedy_return(V, NET.D, 0.0))
 
-    def test_held_karp_vs_bruteforce(self):
-        rnd = random.Random(3)
-        for _ in range(25):
-            V = rnd.sample(range(1, NET.n), rnd.randint(1, 7))
-            best = min(tour_cost([0, *p, 0], NET.E) for p in itertools.permutations(V))
-            t, c = held_karp(V, NET.E)
-            self.assertAlmostEqual(c, best, places=9); self.assertAlmostEqual(tour_cost(t, NET.E), c, places=9)
-            self.assertTrue(is_valid_tour(t, V))
+    def test_brute_force(self):
+        V = [1, 4, 5, 27]                                                    # ví dụ tay: tối ưu 4,91 kWh
+        t, c = brute_force(V, NET.E)
+        self.assertTrue(is_valid_tour(t, V)); self.assertAlmostEqual(tour_cost(t, NET.E), c, places=9)
+        self.assertAlmostEqual(c, min(tour_cost([0, *p, 0], NET.E) for p in itertools.permutations(V)), places=9)
 
     def test_greedy_not_better_than_optimal(self):
-        rnd = random.Random(5)
-        for _ in range(30):
-            V = rnd.sample(range(1, NET.n), 8); _, opt = held_karp(V, NET.E)
+        for sd in range(200):
+            V = make_instance(sd); _, opt = brute_force(V, NET.E)
             for t in (greedy_nn(V, NET.D), greedy_return(V, NET.D, 0.9)):
                 self.assertGreaterEqual(tour_cost(t, NET.E), opt - 1e-9)
 

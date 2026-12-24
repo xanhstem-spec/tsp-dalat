@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 from .model import DATA, tour_metrics
-from .algorithms import greedy_nn, greedy_return, held_karp
+from .algorithms import greedy_nn, greedy_return, brute_force
 
 plt.rcParams["font.family"] = "DejaVu Sans"
 FG = "figures"
@@ -68,8 +68,11 @@ def _draw_tour(ax, G, tour, color, lw=2.2, z=3):
         ax.plot([p[1] for p in g], [p[0] for p in g], color=color, lw=lw, zorder=z, alpha=0.9, solid_capstyle="round")
 
 
-def _zoom(ax, net, sub, pad=0.006):
+def _zoom(ax, net, sub, pad=0.006, G=None, tours=()):
     la = [net.places[i]["lat"] for i in sub] + [net.places[0]["lat"]]; lo = [net.places[i]["lon"] for i in sub] + [net.places[0]["lon"]]
+    for t in tours:                                                        # gồm cả hình dạng đường thật của lộ trình
+        for a, b in zip(t, t[1:]):
+            g = _leg_path(G, a, b); la += [q[0] for q in g]; lo += [q[1] for q in g]
     ax.set_xlim(min(lo) - pad, max(lo) + pad); ax.set_ylim(min(la) - pad, max(la) + pad)
 
 
@@ -106,49 +109,58 @@ def make_all(net, out):
             ax.set_title(f"{nm}\n{' → '.join(net.code(x) for x in t)}\n{m['km']:.1f} km · leo {m['leo']:.0f} m · {m['kwh']:.2f} kWh", fontsize=10, color=col)
         fig.tight_layout(); fig.savefig(f"{FG}/vi_du{sf}.png", facecolor=T["bg"]); plt.close()
 
-        # 3. Tinh chỉnh λ
+        # 3. Tinh chỉnh λ (60 bộ tinh chỉnh) + đường kiểm tra trên toàn bộ 17.550 bộ
         rows = _read("results/tuning.csv"); lams = sorted({float(r["lam"]) for r in rows})
-        Ek = [np.mean([float(r["kwh"]) for r in rows if float(r["lam"]) == l]) for l in lams]
-        Km = [np.mean([float(r["km"]) for r in rows if float(r["lam"]) == l]) for l in lams]
+        Ek = [np.mean([float(r["kwh"]) / float(r["kwh_g1"]) for r in rows if float(r["lam"]) == l]) * 100 - 100 for l in lams]
+        Ea = [(out["all"]["rows"][str(l)]["kwh"] / out["all"]["kwh_g1"] - 1) * 100 for l in lams]
         fig, ax = plt.subplots(figsize=(8, 3.8), dpi=200); fig.patch.set_facecolor(T["bg"]); x = range(len(lams))
-        ax.plot(x, Ek, "o-", color=T["g2"], lw=2.5, label="Ē (kWh) – G2"); ax.axhline(Ek[0], color=T["g1"], ls="--", label="Ē (kWh) – G1 (= λ 0)")
+        ax.plot(x, Ek, "o-", color=T["g2"], lw=2.5, label=f"{out['n_tune']} bộ tinh chỉnh (dùng để chọn λ*)")
+        ax.plot(x, Ea, "s:", color=T["a"], lw=2, label=f"toàn bộ {out['all']['N']:,} bộ 4 điểm (kiểm tra)".replace(",", "."))
+        ax.axhline(0, color=T["g1"], ls="--", lw=1.2, label="G1 (= G2 với λ = 0)")
         i_s = lams.index(lam); ax.plot([i_s], [Ek[i_s]], "o", ms=13, mfc="none", mec=T["opt"], mew=2.5, label=f"λ* = {lam:g}")
-        ax.set_ylabel("Điện năng trung bình (kWh)"); ax.set_xticks(list(x)); ax.set_xticklabels([f"{l:g}" for l in lams]); ax.set_xlabel("λ (trọng số km từ điểm đó về Ga)")
-        ax2 = ax.twinx(); ax2.plot(x, Km, "s:", color=T["a"], lw=2, label="km̄ – G2"); ax2.set_ylabel("Quãng đường TB (km)")
-        _style(ax, T); _style(ax2, T); ax2.yaxis.label.set_color(T["a"])
-        h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
-        lg = ax.legend(h1 + h2, l1 + l2, fontsize=8.5, loc="upper center", facecolor=T["bg"], edgecolor=T["gr"]); [t.set_color(T["fg"]) for t in lg.get_texts()]
+        ax.set_ylabel("Điện năng so với G1 (%)"); ax.set_xticks(list(x)); ax.set_xticklabels([f"{l:g}" for l in lams]); ax.set_xlabel("λ (trọng số km từ điểm đó về Ga)")
+        _style(ax, T); _legend(ax, T, fontsize=8.5, loc="upper center")
         fig.tight_layout(); fig.savefig(f"{FG}/tinh_chinh{sf}.png", facecolor=T["bg"]); plt.close()
 
-        # 4. Kết quả chính: % thay đổi kWh và km của G2 so với G1 theo cỡ
-        rows = _read("results/test.csv"); sizes = ["S", "M", "L", "XL"]
+        # 4. Kết quả chính: phân bố % thay đổi + tiết kiệm theo độ dài chặng về Ga của G1
+        rows = _read("results/test.csv")
         fig, axs = plt.subplots(1, 2, figsize=(11, 4), dpi=200); fig.patch.set_facecolor(T["bg"])
-        for ax, (a, b, ttl) in zip(axs, (("kwh_g1", "kwh_g2", "Điện năng: (G2 − G1)/G1"), ("km_g1", "km_g2", "Quãng đường: (G2 − G1)/G1"))):
-            data = [[(float(r[b]) / float(r[a]) - 1) * 100 for r in rows if r["size"] == s] for s in sizes]
-            bp = ax.boxplot(data, patch_artist=True, widths=0.55)
-            for p in bp["boxes"]: p.set_facecolor(T["g2"] if "Điện" in ttl else T["a"]); p.set_alpha(0.75); p.set_edgecolor(T["fg"])
-            for k_ in ("whiskers", "caps", "medians"): [l.set_color(T["fg"]) for l in bp[k_]]
-            for f_ in bp["fliers"]: f_.set_markeredgecolor(T["fg"])
-            ax.axhline(0, color=T["g1"], ls="--", lw=1)
-            ax.set_xticks(range(1, 5)); ax.set_xticklabels([f"{s}\nn={n}" for s, n in zip(sizes, (6, 10, 15, 20))])
-            ax.set_ylabel("%"); ax.set_title(ttl, fontsize=11, weight="bold"); _style(ax, T); ax.grid(axis="y", color=T["gr"], lw=0.4)
+        ax = axs[0]
+        dk = [(float(r["kwh_g2"]) / float(r["kwh_g1"]) - 1) * 100 for r in rows]; dm = [(float(r["km_g2"]) / float(r["km_g1"]) - 1) * 100 for r in rows]
+        bp = ax.boxplot([dk, dm], patch_artist=True, widths=0.5)
+        for p_, c_ in zip(bp["boxes"], (T["g2"], T["a"])): p_.set_facecolor(c_); p_.set_alpha(0.75); p_.set_edgecolor(T["fg"])
+        for k_ in ("whiskers", "caps", "medians"): [l.set_color(T["fg"]) for l in bp[k_]]
+        for f_ in bp["fliers"]: f_.set_markeredgecolor(T["fg"])
+        rng_ = np.random.default_rng(1)
+        for k_, d_ in enumerate((dk, dm), 1): ax.scatter(k_ + rng_.uniform(-0.18, 0.18, len(d_)), d_, s=7, color=T["fg"], alpha=0.35, zorder=3)
+        ax.axhline(0, color=T["g1"], ls="--", lw=1); ax.set_xticks([1, 2]); ax.set_xticklabels(["Điện năng", "Quãng đường"])
+        ax.set_ylabel("(G2 − G1)/G1 (%)"); ax.set_title(f"{len(rows)} bộ 4 điểm: âm là G2 tốt hơn", fontsize=11, weight="bold"); _style(ax, T); ax.grid(axis="y", color=T["gr"], lw=0.4)
+        ax = axs[1]; gr = out["when"]["groups"]
+        ax.bar(range(len(gr)), [g["tiet_kiem"] for g in gr], color=T["g2"], alpha=0.85)
+        for k_, g in enumerate(gr):
+            ax.text(k_, g["tiet_kiem"] + 0.08, f"{g['tiet_kiem']:.1f}%\n({g['so_bo']} bộ)", ha="center", fontsize=9, color=T["fg"])
+        ax.set_xticks(range(len(gr))); ax.set_xticklabels([g["nhom"] for g in gr]); ax.set_ylabel("G2 tiết kiệm điện TB (%)")
+        ax.set_ylim(0, max(g["tiet_kiem"] for g in gr) * 1.35 + 0.3)
+        ax.set_title("Theo độ dài chặng về Ga của G1", fontsize=11, weight="bold"); _style(ax, T)
         fig.tight_layout(); fig.savefig(f"{FG}/ket_qua{sf}.png", facecolor=T["bg"]); plt.close()
 
-        # 5. Thời gian chạy
-        sc_ = _read("results/scaling.csv"); hk = _read("results/scaling_hk.csv")
-        fig, axs = plt.subplots(1, 2, figsize=(11, 4), dpi=200); fig.patch.set_facecolor(T["bg"])
+        # 5. Thời gian tính
+        sc_ = _read("results/scaling.csv")
+        fig, axs = plt.subplots(1, 2, figsize=(11, 4), dpi=200, gridspec_kw=dict(width_ratios=[1.6, 1])); fig.patch.set_facecolor(T["bg"])
         ns = np.array([float(r["n"]) for r in sc_]); t1 = np.array([float(r["ms_g1"]) for r in sc_]); t2 = np.array([float(r["ms_g2"]) for r in sc_])
         ax = axs[0]; ax.loglog(ns, t1, "o-", color=T["g1"], lw=2, label="G1"); ax.loglog(ns, t2, "s-", color=T["g2"], lw=2, label="G2")
         ax.loglog(ns, t1[0] * (ns / ns[0]) ** 2, ":", color=T["fg"], lw=1, label="tham chiếu O(n²)")
-        ax.set_xlabel("n (số điểm)"); ax.set_ylabel("ms"); ax.set_title("G1, G2: bậc hai theo n", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
-        ax = axs[1]; hn = [int(r["n"]) for r in hk]; ht = [float(r["ms"]) for r in hk]
-        ax.semilogy(hn, ht, "D-", color=T["opt"], lw=2, label="Held–Karp (tối ưu)")
-        ax.set_xlabel("n (số điểm)"); ax.set_ylabel("ms"); ax.set_title("Held–Karp: tăng theo hàm mũ O(n²·2ⁿ)", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
+        ax.set_xlabel("n (số điểm, bộ tổng hợp)"); ax.set_ylabel("ms"); ax.set_title("Theo n: cả hai bậc hai", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
+        ax = axs[1]; m_ = out["main"]; v_ = [m_["us_g1"], m_["us_g2"]]
+        ax.bar([0, 1], v_, color=[T["g1"], T["g2"]], width=0.55)
+        for k_, v in enumerate(v_): ax.text(k_, v * 1.03, f"{v:.2f} µs", ha="center", fontsize=10, color=T["fg"])
+        ax.set_xticks([0, 1]); ax.set_xticklabels(["G1", "G2"]); ax.set_ylabel("µs mỗi lần chạy"); ax.set_ylim(0, max(v_) * 1.3)
+        ax.set_title("n = 4 (dữ liệu thật)", fontsize=11, weight="bold"); _style(ax, T)
         fig.tight_layout(); fig.savefig(f"{FG}/thoi_gian{sf}.png", facecolor=T["bg"]); plt.close()
 
         # 6. Sai lệch so với tối ưu
         fig, ax = plt.subplots(figsize=(8, 3.6), dpi=200); fig.patch.set_facecolor(T["bg"])
-        bins = np.arange(0, max(out["optimal"]["max_g1"], out["optimal"]["max_g2"]) + 3, 2)
+        bins = np.arange(0, max(out["optimal"]["max_g1"], out["optimal"]["max_g2"]) + 2, 1)
         ax.hist(out["optimal"]["gaps_g1"], bins=bins, color=T["g1"], alpha=0.6, label=f"G1: TB {out['optimal']['gap_g1']:.1f}%")
         ax.hist(out["optimal"]["gaps_g2"], bins=bins, color=T["g2"], alpha=0.6, label=f"G2: TB {out['optimal']['gap_g2']:.1f}%")
         ax.set_xlabel("Điện năng vượt so với tối ưu (%)"); ax.set_ylabel("Số bộ dữ liệu"); _style(ax, T); _legend(ax, T, fontsize=9)
@@ -156,14 +168,14 @@ def make_all(net, out):
 
         # 7. Case study
         cs = out["case"]
-        fig, axs = plt.subplots(1, 3, figsize=(15, 6), dpi=200); fig.patch.set_facecolor(T["bg"])
+        fig, axs = plt.subplots(1, 3, figsize=(13, 7.2), dpi=200); fig.patch.set_facecolor(T["bg"])
         from .experiments import CASE
         for ax, (nm, col) in zip(axs, (("G1", T["g1"]), ("G2", T["g2"]), ("Tối ưu", T["opt"]))):
-            t = cs[nm]["tour"]; _basemap(ax, net, T, G, sub=[0] + CASE, size=40); _draw_tour(ax, G, t, col, lw=2.6); _zoom(ax, net, CASE, 0.011)
+            t = cs[nm]["tour"]; _basemap(ax, net, T, G, sub=[0] + CASE, size=40); _draw_tour(ax, G, t, col, lw=2.6); _zoom(ax, net, CASE, 0.006, G, [cs[k]["tour"] for k in cs])
             for k_, (a, b) in enumerate(zip(t, t[1:])):
                 pass
             for pos, v in enumerate(t[1:-1], 1):
                 ax.annotate(str(pos), (net.places[v]["lon"], net.places[v]["lat"]), xytext=(-9, -11), textcoords="offset points", fontsize=8, color=col, weight="bold", zorder=8)
-            label = {"G1": "G1 – Greedy Algorithm", "G2": f"G2 – Return-Aware Greedy (λ* = {lam:g})", "Tối ưu": "Tối ưu (Held–Karp)"}[nm]
+            label = {"G1": "G1 – Greedy Algorithm", "G2": f"G2 – Return-Aware Greedy (λ* = {lam:g})", "Tối ưu": "Tối ưu (vét cạn 24 thứ tự)"}[nm]
             ax.set_title(f"{label}\n{cs[nm]['km']:.1f} km · leo {cs[nm]['leo']:.0f} m · {cs[nm]['kwh']:.2f} kWh", fontsize=10.5, color=col, weight="bold")
         fig.tight_layout(); fig.savefig(f"{FG}/case_study{sf}.png", facecolor=T["bg"]); plt.close()

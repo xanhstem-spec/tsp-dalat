@@ -1,7 +1,8 @@
 """Sinh bộ dữ liệu thực nghiệm.
 
-1) Bộ dữ liệu THẬT: mỗi bộ là một tập n điểm tham quan chọn ngẫu nhiên (seed cố định) trong 27 điểm thật
+1) Bộ dữ liệu THẬT: mỗi bộ là một tập 4 điểm tham quan chọn ngẫu nhiên (seed cố định) trong 27 điểm thật
    (điểm 1..27); lộ trình xuất phát và quay về Ga Đà Lạt (điểm 0). Mọi khoảng cách, độ cao là số thật.
+   Có C(27, 4) = 17.550 bộ 4 điểm khác nhau.
 2) Bộ dữ liệu TỔNG HỢP CỠ LỚN (chỉ để đo thời gian chạy theo n, vì Đà Lạt chỉ có vài chục điểm):
    điểm rải ngẫu nhiên trong vùng Đà Lạt, độ cao nội suy (IDW) từ 28 điểm thật, km = khoảng cách chim bay ×
    hệ số đường vòng, mét leo = max(0, Δh) + β·km; hai hệ số này được khớp từ dữ liệu thật.
@@ -9,12 +10,22 @@
 import math, random
 import numpy as np
 
-SIZES = {"S": 6, "M": 10, "L": 15, "XL": 20}
+N_POINTS = 4
 ATTRACTIONS = list(range(1, 28))
 
 
-def make_instance(seed, n):
+def make_instance(seed, n=N_POINTS):
     return sorted(random.Random(seed).sample(ATTRACTIONS, n))
+
+
+def distinct_instances(seeds, exclude=()):
+    """Các bộ 4 điểm từ dãy seed, bỏ bộ trùng nhau hoặc trùng với bộ trong exclude (tách tập tinh chỉnh/kiểm định)."""
+    seen, out = {tuple(v) for v in exclude}, []
+    for sd in seeds:
+        V = make_instance(sd)
+        if tuple(V) not in seen:
+            seen.add(tuple(V)); out.append((sd, V))
+    return out
 
 
 def haversine_km(a, b):

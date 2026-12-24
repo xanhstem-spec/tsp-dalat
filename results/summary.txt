@@ -1,11 +1,12 @@
 === CẤU HÌNH MÁY ===
   Python 3.13.18 · Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39
   numpy 2.5.3 · scipy 1.18.1
-  Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+  Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
   CPU(s):                                  2
   RAM: 7.8 GB
   Tham số mô hình: {'a': 0.14, 'b': 0.0083}
   Dữ liệu: 28 điểm (0 = Ga Đà Lạt), độ cao 1123–1619 m; 100 m leo ≈ 5.9 km đường bằng
+  Mỗi bộ dữ liệu: Ga Đà Lạt + 4 điểm tham quan chọn ngẫu nhiên trong 27 điểm (có 17550 bộ khác nhau)
 
 === [1] VÍ DỤ CHẠY TAY (4 điểm) ===
   Các điểm: GA = Ga Đà Lạt (1504 m), CHO = Chợ Đà Lạt (1502 m), D3 = Dinh III Bảo Đại (1536 m), TVTL = Thiền viện Trúc Lâm (1426 m), CT = Ga cáp treo Robin (1542 m)
@@ -27,90 +28,70 @@
     tại TVTL: CHO=3.44, D3=1.05  → chọn D3
     tại D3: CHO=0.23  → chọn CHO
     ⇒ GA → CT → TVTL → D3 → CHO → GA: 18.03 km, leo 288 m, 4.91 kWh
-  Tối ưu (Held–Karp): GA → CT → TVTL → D3 → CHO → GA: 18.03 km, leo 288 m, 4.91 kWh
+  Tối ưu (vét cạn 24 thứ tự): GA → CT → TVTL → D3 → CHO → GA: 18.03 km, leo 288 m, 4.91 kWh
 
-=== [2] TINH CHỈNH λ trên 24 bộ tinh chỉnh (seed 1000–1023, cỡ S/M/L/XL xen kẽ) ===
-  λ=0.0   Ē= 27.868 kWh  km̄=104.35  leō=  1597 m  Ē/Ē_G1=1.000
-  λ=0.2   Ē= 27.608 kWh  km̄=103.32  leō=  1584 m  Ē/Ē_G1=0.993
-  λ=0.4   Ē= 26.051 kWh  km̄= 96.18  leō=  1516 m  Ē/Ē_G1=0.942
-  λ=0.5   Ē= 25.891 kWh  km̄= 95.98  leō=  1501 m  Ē/Ē_G1=0.938
-  λ=0.6   Ē= 25.422 kWh  km̄= 93.58  leō=  1484 m  Ē/Ē_G1=0.921
-  λ=0.7   Ē= 25.325 kWh  km̄= 92.90  leō=  1484 m  Ē/Ē_G1=0.918
-  λ=0.8   Ē= 24.846 kWh  km̄= 91.42  leō=  1451 m  Ē/Ē_G1=0.902
-  λ=0.9   Ē= 24.779 kWh  km̄= 91.09  leō=  1449 m  Ē/Ē_G1=0.901
-  λ=1.0   Ē= 24.993 kWh  km̄= 91.99  leō=  1460 m  Ē/Ē_G1=0.905
-  λ=1.2   Ē= 25.413 kWh  km̄= 94.50  leō=  1468 m  Ē/Ē_G1=0.921
-  λ=1.5   Ē= 25.929 kWh  km̄= 98.00  leō=  1471 m  Ē/Ē_G1=0.939
+=== [2] TINH CHỈNH λ trên 60 bộ 4 điểm (seed 1000+) ===
+  λ=0.0   Ē= 11.001 kWh  km̄= 42.03  leō=   617 m  Ē/Ē_G1=1.000  tốt hơn/kém hơn G1 = 0/0
+  λ=0.2   Ē= 10.946 kWh  km̄= 41.81  leō=   614 m  Ē/Ē_G1=0.995  tốt hơn/kém hơn G1 = 3/1
+  λ=0.4   Ē= 10.836 kWh  km̄= 41.33  leō=   608 m  Ē/Ē_G1=0.988  tốt hơn/kém hơn G1 = 8/1
+  λ=0.5   Ē= 10.831 kWh  km̄= 41.26  leō=   609 m  Ē/Ē_G1=0.987  tốt hơn/kém hơn G1 = 11/4
+  λ=0.6   Ē= 10.794 kWh  km̄= 41.08  leō=   608 m  Ē/Ē_G1=0.982  tốt hơn/kém hơn G1 = 13/5
+  λ=0.7   Ē= 10.754 kWh  km̄= 40.90  leō=   606 m  Ē/Ē_G1=0.978  tốt hơn/kém hơn G1 = 18/5
+  λ=0.8   Ē= 10.710 kWh  km̄= 40.61  leō=   605 m  Ē/Ē_G1=0.974  tốt hơn/kém hơn G1 = 25/5
+  λ=0.9   Ē= 10.702 kWh  km̄= 40.48  leō=   607 m  Ē/Ē_G1=0.972  tốt hơn/kém hơn G1 = 28/5
+  λ=1.0   Ē= 10.721 kWh  km̄= 40.64  leō=   606 m  Ē/Ē_G1=0.974  tốt hơn/kém hơn G1 = 37/12
+  λ=1.2   Ē= 10.778 kWh  km̄= 41.10  leō=   605 m  Ē/Ē_G1=0.979  tốt hơn/kém hơn G1 = 44/16
+  λ=1.5   Ē= 10.820 kWh  km̄= 41.30  leō=   607 m  Ē/Ē_G1=0.982  tốt hơn/kém hơn G1 = 41/19
   ⇒ chọn λ* = 0.9
-  Đối chứng G2 tính điểm theo kWh địa hình: λ tốt nhất = 0.8, Ē = 25.207 kWh
 
-=== [3] THỰC NGHIỆM CHÍNH: 4 cỡ × 30 bộ (seed 2000+), G1 vs G2(λ*=0.9) ===
-  Cỡ S     : n=6  kWh G1=12.380 G2=11.875 (-4.1%)  km G1=46.97 G2=44.77 (-4.7%)  leo G1=699 G2=676 m  ms G1=0.0026 G2=0.0045
-  Cỡ M     : n=10  kWh G1=22.958 G2=21.106 (-8.1%)  km G1=87.47 G2=78.75 (-10.0%)  leo G1=1291 G2=1215 m  ms G1=0.0053 G2=0.0093
-  Cỡ L     : n=15  kWh G1=30.343 G2=27.033 (-10.9%)  km G1=114.13 G2=99.84 (-12.5%)  leo G1=1731 G2=1573 m  ms G1=0.0097 G2=0.0176
-  Cỡ XL    : n=20  kWh G1=37.572 G2=33.325 (-11.3%)  km G1=139.71 G2=121.36 (-13.1%)  leo G1=2170 G2=1968 m  ms G1=0.0157 G2=0.0286
-  Cỡ Tất cả: n=13  kWh G1=25.813 G2=23.335 (-9.6%)  km G1=97.07 G2=86.18 (-11.2%)  leo G1=1473 G2=1358 m  ms G1=0.0083 G2=0.0150
-  Kiểm định Wilcoxon cặp đôi (α = 0,05); thắng = G2 nhỏ hơn G1
-   [S     ] điện năng (kWh)       G2 nhỏ hơn/hòa/lớn hơn=25/2/3  W=32.0  p2=9.86e-05  p1=4.93e-05  r=0.74  → BÁC H0
-   [S     ] quãng đường (km)      G2 nhỏ hơn/hòa/lớn hơn=26/2/2  W=15.0  p2=1.86e-05  p1=9.30e-06  r=0.81  → BÁC H0
-   [S     ] độ cao phải leo (m)   G2 nhỏ hơn/hòa/lớn hơn=24/2/4  W=57.0  p2=8.85e-04  p1=4.43e-04  r=0.63  → BÁC H0
-   [S     ] thời gian chạy (ms)   G2 nhỏ hơn/hòa/lớn hơn=0/0/30  W=0.0  p2=1.70e-06  p1=1.00e+00  r=0.87  → BÁC H0
-   [M     ] điện năng (kWh)       G2 nhỏ hơn/hòa/lớn hơn=29/0/1  W=2.0  p2=2.13e-06  p1=1.06e-06  r=0.87  → BÁC H0
-   [M     ] quãng đường (km)      G2 nhỏ hơn/hòa/lớn hơn=29/0/1  W=1.0  p2=1.92e-06  p1=9.60e-07  r=0.87  → BÁC H0
-   [M     ] độ cao phải leo (m)   G2 nhỏ hơn/hòa/lớn hơn=24/0/6  W=31.0  p2=3.41e-05  p1=1.70e-05  r=0.76  → BÁC H0
-   [M     ] thời gian chạy (ms)   G2 nhỏ hơn/hòa/lớn hơn=0/0/30  W=0.0  p2=1.73e-06  p1=1.00e+00  r=0.87  → BÁC H0
-   [L     ] điện năng (kWh)       G2 nhỏ hơn/hòa/lớn hơn=29/0/1  W=1.0  p2=1.92e-06  p1=9.60e-07  r=0.87  → BÁC H0
-   [L     ] quãng đường (km)      G2 nhỏ hơn/hòa/lớn hơn=30/0/0  W=0.0  p2=1.73e-06  p1=8.67e-07  r=0.87  → BÁC H0
-   [L     ] độ cao phải leo (m)   G2 nhỏ hơn/hòa/lớn hơn=28/0/2  W=10.0  p2=4.73e-06  p1=2.36e-06  r=0.84  → BÁC H0
-   [L     ] thời gian chạy (ms)   G2 nhỏ hơn/hòa/lớn hơn=0/0/30  W=0.0  p2=1.72e-06  p1=1.00e+00  r=0.87  → BÁC H0
-   [XL    ] điện năng (kWh)       G2 nhỏ hơn/hòa/lớn hơn=30/0/0  W=0.0  p2=1.73e-06  p1=8.67e-07  r=0.87  → BÁC H0
-   [XL    ] quãng đường (km)      G2 nhỏ hơn/hòa/lớn hơn=30/0/0  W=0.0  p2=1.73e-06  p1=8.67e-07  r=0.87  → BÁC H0
-   [XL    ] độ cao phải leo (m)   G2 nhỏ hơn/hòa/lớn hơn=30/0/0  W=0.0  p2=1.73e-06  p1=8.67e-07  r=0.87  → BÁC H0
-   [XL    ] thời gian chạy (ms)   G2 nhỏ hơn/hòa/lớn hơn=0/0/30  W=0.0  p2=1.72e-06  p1=1.00e+00  r=0.87  → BÁC H0
-   [Tất cả] điện năng (kWh)       G2 nhỏ hơn/hòa/lớn hơn=113/2/5  W=60.0  p2=1.93e-20  p1=9.65e-21  r=0.85  → BÁC H0
-   [Tất cả] quãng đường (km)      G2 nhỏ hơn/hòa/lớn hơn=115/2/3  W=18.0  p2=6.66e-21  p1=3.33e-21  r=0.86  → BÁC H0
-   [Tất cả] độ cao phải leo (m)   G2 nhỏ hơn/hòa/lớn hơn=106/2/12  W=241.0  p2=1.63e-18  p1=8.17e-19  r=0.81  → BÁC H0
-   [Tất cả] thời gian chạy (ms)   G2 nhỏ hơn/hòa/lớn hơn=0/0/120  W=0.0  p2=1.97e-21  p1=1.00e+00  r=0.87  → BÁC H0
+=== [3] THỰC NGHIỆM CHÍNH: 120 bộ 4 điểm (seed 2000+, không trùng tập tinh chỉnh), G1 vs G2(λ*=0.9) ===
+  Trung bình: kWh G1=10.424 G2=10.170 (-2.4%)  km G1=40.24 G2=39.01 (-3.1%)  leo G1=577 G2=567 m  phút G1=45.6 G2=44.4  µs G1=1.17 G2=1.98
+  Kiểm định Wilcoxon cặp đôi (α = 0,05); thắng = G2 nhỏ hơn G1; H0: trung vị hiệu G1 − G2 bằng 0
+   điện năng (kWh)           G2 nhỏ hơn/hòa/lớn hơn=63/44/13  N'=76  W=294.0  p2=1.43e-09  p1=7.14e-10  r=0.69  → BÁC H0
+   quãng đường (km)          G2 nhỏ hơn/hòa/lớn hơn=62/44/14  N'=76  W=198.0  p2=5.78e-11  p1=2.89e-11  r=0.75  → BÁC H0
+   độ cao phải leo (m)       G2 nhỏ hơn/hòa/lớn hơn=49/44/27  N'=76  W=717.5  p2=1.14e-04  p1=5.68e-05  r=0.44  → BÁC H0
+   thời gian chạy xe (phút)  G2 nhỏ hơn/hòa/lớn hơn=61/44/15  N'=76  W=344.0  p2=6.88e-09  p1=3.44e-09  r=0.66  → BÁC H0
+   thời gian tính (µs)       G2 nhỏ hơn/hòa/lớn hơn=0/0/120  N'=120  W=0.0  p2=1.97e-21  p1=1.00e+00  r=0.87  → BÁC H0
 
-=== [3b] FRIEDMAN cho 4 cấu hình trên cùng 120 bộ, chỉ tiêu kWh: G1; G1-kWh = láng giềng gần nhất theo kWh; G2-kWh(λ = 0.8) = G2 tính điểm theo kWh; G2(λ* = 0.9) ===
-  χ²_F = 215.37, p = 2.01e-46  → BÁC H0: có khác biệt
-  Hạng trung bình (1 = tốt nhất): G1 3.24, G1-kWh 3.41, G2-kWh(λ=0.8) 1.97, G2(λ*=0.9) 1.38
-  Hậu kiểm Wilcoxon G1 vs G1-kWh: p = 1.10e-02, Holm = 1.10e-02
-  Hậu kiểm Wilcoxon G1 vs G2-kWh(λ=0.8): p = 1.59e-17, Holm = 6.37e-17
-  Hậu kiểm Wilcoxon G1 vs G2(λ*=0.9): p = 1.93e-20, Holm = 9.65e-20
-  Hậu kiểm Wilcoxon G1-kWh vs G2-kWh(λ=0.8): p = 8.93e-17, Holm = 2.68e-16
-  Hậu kiểm Wilcoxon G1-kWh vs G2(λ*=0.9): p = 1.02e-20, Holm = 6.10e-20
-  Hậu kiểm Wilcoxon G2-kWh(λ=0.8) vs G2(λ*=0.9): p = 1.96e-09, Holm = 3.92e-09
+=== [3b] KIỂM TRA ĐỘ VỮNG: TOÀN BỘ 17550 BỘ 4 ĐIỂM ===
+  λ=0.0   Ē= 10.333 kWh (+0.00% so với G1)  G2 tốt hơn/hòa/kém = 0/17550/0
+  λ=0.2   Ē= 10.291 kWh (-0.40% so với G1)  G2 tốt hơn/hòa/kém = 992/16304/254
+  λ=0.4   Ē= 10.231 kWh (-0.98% so với G1)  G2 tốt hơn/hòa/kém = 2372/14687/491
+  λ=0.5   Ē= 10.200 kWh (-1.29% so với G1)  G2 tốt hơn/hòa/kém = 3135/13819/596
+  λ=0.6   Ē= 10.161 kWh (-1.66% so với G1)  G2 tốt hơn/hòa/kém = 4637/11886/1027
+  λ=0.7   Ē= 10.134 kWh (-1.92% so với G1)  G2 tốt hơn/hòa/kém = 5672/10626/1252
+  λ=0.8   Ē= 10.091 kWh (-2.34% so với G1)  G2 tốt hơn/hòa/kém = 7530/8341/1679
+  λ=0.9   Ē= 10.066 kWh (-2.58% so với G1)  G2 tốt hơn/hòa/kém = 8599/6840/2111
+  λ=1.0   Ē= 10.064 kWh (-2.60% so với G1)  G2 tốt hơn/hòa/kém = 11640/1588/4322
+  λ=1.2   Ē= 10.099 kWh (-2.26% so với G1)  G2 tốt hơn/hòa/kém = 12547/173/4830
+  λ=1.5   Ē= 10.144 kWh (-1.83% so với G1)  G2 tốt hơn/hòa/kém = 12154/13/5383
+  G1: Ē = 10.333 kWh. λ tốt nhất trên toàn bộ = 1.0 (λ* chọn từ 60 bộ = 0.9)
 
-=== [4] THỜI GIAN CHẠY THEO n (bộ tổng hợp: hệ số đường vòng 1.51, β = 9.09 m leo/km) ===
-  n=   100   ms: G1=      0.99  G2=      1.83  (G2/G1 = 1.85)
-  n=   200   ms: G1=      3.21  G2=      4.12  (G2/G1 = 1.28)
-  n=   400   ms: G1=      8.79  G2=     16.28  (G2/G1 = 1.85)
-  n=   800   ms: G1=     33.78  G2=     64.49  (G2/G1 = 1.91)
-  n=  1600   ms: G1=    213.26  G2=    250.26  (G2/G1 = 1.17)
-  Held–Karp n=  4:        0.0 ms
-  Held–Karp n=  5:        0.1 ms
-  Held–Karp n=  6:        0.1 ms
-  Held–Karp n=  7:        0.3 ms
-  Held–Karp n=  8:        0.7 ms
-  Held–Karp n=  9:        1.8 ms
-  Held–Karp n= 10:        4.6 ms
-  Held–Karp n= 11:       10.9 ms
-  Held–Karp n= 12:       27.4 ms
-  Hệ số góc log–log: G1 ≈ 1.89, G2 ≈ 1.82 (≈ 2 nghĩa là bậc hai)
+=== [4] KHI NÀO G2 TỐT HƠN G1? ===
+  Tương quan Spearman giữa độ dài chặng về Ga của G1 và % điện năng G2 tiết kiệm: ρ = 0.28, p = 1.89e-03
+  chặng về < 4 km :   5 bộ, G2 tiết kiệm TB   0.4%, G2 tốt hơn/hòa/kém = 1/3/1
+  4–8 km          :  49 bộ, G2 tiết kiệm TB   0.9%, G2 tốt hơn/hòa/kém = 19/22/8
+  ≥ 8 km          :  66 bộ, G2 tiết kiệm TB   3.2%, G2 tốt hơn/hòa/kém = 43/19/4
+  Chặng cuối về Ga trung bình: G1 11.49 km, G2 9.38 km
 
-=== [5] SO VỚI LỜI GIẢI TỐI ƯU (Held–Karp) TRÊN 300 BỘ NHỎ 5–11 ĐIỂM ===
-  Đạt tối ưu: G1 5/300 (2%), G2 14/300 (5%)
-  Sai lệch so với tối ưu: G1 trung bình 10.5% (tối đa 37.1%), G2 trung bình 3.6% (tối đa 19.7%)
+=== [5] SO VỚI LỜI GIẢI TỐI ƯU (vét cạn 24 thứ tự, chỉ làm thước đo) TRÊN 120 BỘ KIỂM ĐỊNH ===
+  Đạt tối ưu: G1 11/120 (9%), G2 21/120 (18%)
+  Sai lệch so với tối ưu: G1 trung bình 4.7% (tối đa 26.0%), G2 trung bình 2.3% (tối đa 14.6%)
 
 === [6] NẾU LẬP KẾ HOẠCH BỎ QUA ĐỊA HÌNH ===
-  (a) Lộ trình NGẮN NHẤT theo km tốn điện hơn lộ trình tối ưu theo kWh trung bình 1.2% (tối đa 6.2%), khác nhau ở 83/100 bộ
-  (b) Ước tính điện năng chỉ theo km (a·km, bỏ qua độ leo) thấp hơn thực tế trung bình 46.8%
+  (a) Lộ trình NGẮN NHẤT theo km tốn điện hơn lộ trình tối ưu theo kWh trung bình 0.82% (tối đa 5.7%), khác nhau ở 73/120 bộ
+  (b) Ước tính điện năng chỉ theo km (a·km, bỏ qua độ leo) thấp hơn thực tế trung bình 44.3%
 
-=== [7] CASE STUDY: tour 1 ngày 12 điểm nổi tiếng ===
-  G1     : GA → NTCG → HN → D3 → CHO → HXH → TLTY → DMM → LB → TVTL → DTL → PRN → LP → GA
-           74.0 km, 88 phút chạy xe, leo 1139 m, 19.81 kWh
-  G2     : GA → CHO → NTCG → HN → D3 → TVTL → DTL → PRN → LP → HXH → DMM → TLTY → LB → GA
-           74.2 km, 88 phút chạy xe, leo 1112 m, 19.61 kWh
-  Tối ưu : GA → LP → PRN → DTL → TVTL → D3 → HN → NTCG → CHO → LB → DMM → TLTY → HXH → GA
-           71.7 km, 85 phút chạy xe, leo 1034 m, 18.63 kWh
+=== [7] THỜI GIAN TÍNH THEO n (n = 4 trên dữ liệu thật; n lớn trên bộ tổng hợp: hệ số đường vòng 1.51, β = 9.09 m leo/km) ===
+  n=   100   ms: G1=      0.79  G2=      1.54  (G2/G1 = 1.95)
+  n=   200   ms: G1=      3.07  G2=      5.74  (G2/G1 = 1.87)
+  n=   400   ms: G1=     11.89  G2=     22.81  (G2/G1 = 1.92)
+  n=   800   ms: G1=     47.96  G2=     90.16  (G2/G1 = 1.88)
+  n=  1600   ms: G1=    190.36  G2=    360.01  (G2/G1 = 1.89)
+  Hệ số góc log–log: G1 ≈ 1.98, G2 ≈ 1.97 (≈ 2 nghĩa là bậc hai)
+  n = 4: G1 1.17 µs, G2 1.98 µs; vét cạn 24 thứ tự (thước đo) 24.6 µs
+
+=== [8] CASE STUDY: tour phổ biến 4 điểm – Hồ Xuân Hương, Thác Datanla, Thác Prenn, Khu du lịch Langbiang ===
+  G1     : GA → HXH → DTL → PRN → LB → GA: 56.7 km, 61 phút chạy xe, leo 874 m, 15.19 kWh
+  G2     : GA → HXH → LB → DTL → PRN → GA: 52.0 km, 57 phút chạy xe, leo 852 m, 14.35 kWh
+  Tối ưu : GA → PRN → DTL → LB → HXH → GA: 52.5 km, 56 phút chạy xe, leo 834 m, 14.27 kWh
