@@ -4,7 +4,7 @@ Dữ liệu thật (thư mục data/):
   places.csv       28 điểm (0 = Ga Đà Lạt, xuất phát và quay về), tọa độ tra từ OpenStreetMap/Nominatim
   osrm_table.json  ma trận quãng đường (m) và thời gian (s) đường ô tô CÓ HƯỚNG giữa mọi cặp điểm (OSRM)
   legs.json        độ cao 28 điểm và tổng độ cao phải LEO / được XUỐNG dọc đường đi của mọi cặp điểm,
-                   lấy mẫu độ cao Copernicus DEM 90 m (Open-Meteo) mỗi ~150 m trên hình dạng tuyến OSRM
+                   lấy mẫu độ cao Copernicus DEM 90 m (Open-Meteo) mỗi 200 m trên hình dạng tuyến OSRM
 
 Mô hình chi phí (rút gọn, chỉ 2 hệ số) cho xe điện du lịch 14 chỗ:
   E(i,j) = a·km(i,j) + b·leo(i,j)      (kWh)

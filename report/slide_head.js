@@ -3,11 +3,11 @@ const FIG = (f) => require("path").join(__dirname, "..", "figures", f);
 const NAVY = "12263F", TEAL = "0F7C80", AMBER = "F2A93B", MINT = "DCEFEF", LINE = "D9E2E8", INK = "1F2D3D",
   BG = "F4F7F9", MUTE = "8796A5", SOFT = "6FBFC1", GLYPH = "2E9A9D", WHITE = "FFFFFF", RED = "C0392B";
 const SERIF = "Cambria", SANS = "Calibri", MONO = "Consolas";
-const FOOT = "GREEDY ALGORITHM vs RETURN-AWARE GREEDY  ·  LỘ TRÌNH THAM QUAN ĐÀ LẠT  ·  CTK34";
+const FOOT = "THAM LAM vs QUY HOẠCH ĐỘNG  ·  LỘ TRÌNH THAM QUAN ĐÀ LẠT  ·  NHÓM 5 · CTK34";
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
-pres.title = "Greedy vs Return-Aware Greedy – Lộ trình tham quan Đà Lạt";
+pres.title = "Tham lam và Quy hoạch động – Lộ trình tham quan Đà Lạt";
 pres.author = "Nhóm 5 – CTK34";
 
 pres.defineSlideMaster({ title: "CONTENT", background: { color: BG },

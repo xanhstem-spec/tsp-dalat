@@ -88,10 +88,11 @@ const csv = (f) => { const [h, ...ls] = fs.readFileSync(ROOT + "/results/" + f, 
 const vn = (x, d = 1) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (a, b, d = 1) => vn((b / a - 1) * 100, d) + "%";
 const sci = (p) => { if (p >= 0.001) return vn(p, 3); const e = Math.floor(Math.log10(p)); return vn(p / 10 ** e, 1) + "·10" + String(e).replace("-", "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]); };
-const LAM = R.lam_star, ALL = R.main, NT = R.n_test, NTU = R.n_tune;
+const ALL = R.main, NT = R.n_test;
 const WX = (m) => R.wilcoxon.find((d) => d.metric.startsWith(m));
-const SC = R.scaling, OP = R.optimal, FL = R.flat, CS = R.case, AL = R.all, WH = R.when;
+const SC = R.scaling, FL = R.flat, CS = R.case, AL = R.all, WH = R.when, PR = R.practical, SE = R.sens, LEC = R.lecture, VDR = R.vd;
 const NAME = Object.fromEntries(fs.readFileSync(ROOT + "/data/places.csv", "utf8").trim().split("\n").slice(1).map((l) => { const c = l.split(","); return [c[1], c[2]]; }));
 const tourTxt = (t) => t.map((i) => fs.readFileSync(ROOT + "/data/places.csv", "utf8").trim().split("\n")[i + 1].split(",")[1]).join(" → ");
 const gainAll = (1 - ALL.kwh_g2 / ALL.kwh_g1) * 100;
+const PCODE = Object.fromEntries(fs.readFileSync(ROOT + "/data/places.csv", "utf8").trim().split("\n").slice(1).map((l) => { const c = l.split(","); return [c[0], c[1]]; }));
 

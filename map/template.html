@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lộ trình tham quan Đà Lạt</title>
-<meta name="claude:search" content="Bản đồ tương tác so sánh hai thuật toán tham lam lập lộ trình xe điện tham quan Đà Lạt xuất phát và quay về Ga Đà Lạt. Người xem chọn 4 điểm tham quan, chỉnh tham số λ, chạy từng bước Greedy Algorithm và Return-Aware Greedy, so với lời giải tối ưu (vét cạn 24 thứ tự) về km, độ cao phải leo và điện năng. Dạng bài toán người du lịch (TSP) trên bản đồ sơ đồ.">
+<meta name="claude:search" content="Bản đồ tương tác so sánh thuật toán tham lam (láng giềng gần nhất) và quy hoạch động cho bài toán lập lộ trình xe điện tham quan Đà Lạt xuất phát và quay về Ga Đà Lạt. Người xem chọn 4 điểm tham quan, chạy từng bước hai thuật toán, xem điểm số mỗi bước và so km, độ cao phải leo, điện năng trên đường bộ thật. Dạng bài toán người du lịch (TSP).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ header p{margin:6px 0 0;color:#b9d2c5;max-width:62ch}
 </style>
 <header><div class="w">
   <div><h1>Lộ trình tham quan Đà Lạt</h1>
-  <p>Xe điện du lịch xuất phát và quay về Ga Đà Lạt. So sánh G1 Greedy Algorithm, G2 Return-Aware Greedy và lời giải tối ưu trên khoảng cách đường bộ thật.</p></div>
+  <p>Xe điện du lịch xuất phát và quay về Ga Đà Lạt. So sánh G1 Tham lam (láng giềng gần nhất) và G2 Quy hoạch động (lời giải tối ưu) trên đường bộ thật, chi phí là điện năng theo địa hình.</p></div>
   <div class="kpi" id="kpi"></div>
 </div></header>
 
@@ -63,15 +63,13 @@ input[type=range]{flex:1;accent-color:var(--g2);min-width:140px}
 </style>
 <main>
   <div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Bản đồ các điểm tham quan và lộ trình"></svg>
-    <div class="legend"><i style="background:var(--g1)"></i>G1<i style="background:var(--g2)"></i>G2<i style="background:var(--op)"></i>Tối ưu · nét đứt: nối thẳng</div></div>
+    <div class="legend"><i style="background:var(--g1)"></i>G1 Tham lam<i style="background:var(--g2)"></i>G2 Quy hoạch động · nét đứt: nối thẳng</div></div>
   <div class="panel">
     <div class="tabs" role="group" aria-label="Thuật toán">
-      <button class="g1" id="t-g1" aria-pressed="false">G1 Greedy</button>
-      <button class="g2" id="t-g2" aria-pressed="true">G2 Return-Aware</button>
-      <button class="op" id="t-op" aria-pressed="false">Tối ưu</button>
+      <button class="g1" id="t-g1" aria-pressed="true">G1 Tham lam</button>
+      <button class="g2" id="t-g2" aria-pressed="false">G2 Quy hoạch động</button>
     </div>
-    <div class="row"><label for="lam">λ = <span id="lamv"></span></label><input id="lam" type="range" min="0" max="1.5" step="0.05"></div>
-    <p class="note" id="lamnote">G2 chọn điểm j có km(hiện tại → j) − λ·km(j → Ga) nhỏ nhất: đi ra xa trước, về gần Ga sau. λ = 0 thì G2 trùng G1.</p>
+    <p class="note" id="algnote"></p>
     <div class="row">
       <button class="btn" id="b-first" aria-label="Về đầu">⏮</button>
       <button class="btn" id="b-prev">← Bước trước</button>
@@ -103,7 +101,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 32px;font-size:13p
     <button class="btn" id="p-clr">Bỏ chọn hết</button>
   </div>
   <div class="chips" id="chips"></div>
-  <p class="note" style="margin-top:10px" id="limit">Mỗi tour gồm tối đa 4 điểm (như thực nghiệm); bỏ chọn một điểm trước khi chọn điểm khác. Lời giải tối ưu tìm bằng vét cạn 4! = 24 thứ tự, chỉ để so sánh.</p>
+  <p class="note" style="margin-top:10px" id="limit">Mỗi tour gồm tối đa 4 điểm (như thực nghiệm); bỏ chọn một điểm trước khi chọn điểm khác. G2 Quy hoạch động luôn cho lời giải tối ưu.</p>
 </section>
 <footer>Dữ liệu: tọa độ OpenStreetMap/Nominatim; quãng đường và thời gian đường ô tô OSRM; độ cao Copernicus DEM 90 m qua Open-Meteo, lấy mẫu mỗi 200 m dọc tuyến (12/2026). Hình dạng đường vẽ thật cho các chặng giữa Ga và 13 điểm của ví dụ/tour mẫu; chặng khác nối thẳng. Đồ án môn Phân tích và thiết kế thuật toán nâng cao – Thạc sĩ CNTT CTK34, Trường Đại học Đà Lạt.</footer>
 
@@ -115,17 +113,20 @@ const E=D.map((r,i)=>r.map((d,j)=>i===j?0:A*d+B*UP[i][j]));
 const VD=[1,4,5,27],CASE=[2,6,15,23],MAXP=4;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sel=new Set(VD),alg='g2',lam=DATA.lam,step=1e9;
+let sel=new Set(VD),alg='g1',step=0;
 
-function g1(V){const tr=[{cur:0,cand:[],pick:0}];let cur=0,left=[...V],tour=[0];while(left.length){const sc=left.map(j=>[j,D[cur][j]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const b=sc[0][0];tr.push({cur,cand:sc,pick:b});left=left.filter(x=>x!==b);tour.push(b);cur=b}tour.push(0);return{tour,tr}}
-function g2(V,l){const tr=[{cur:0,cand:[],pick:0}];let cur=0,left=[...V],tour=[0];while(left.length){const sc=left.map(j=>[j,D[cur][j]-l*D[j][0]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const b=sc[0][0];tr.push({cur,cand:sc,pick:b});left=left.filter(x=>x!==b);tour.push(b);cur=b}tour.push(0);return{tour,tr}}
-function hk(V){if(!V.length)return[0,0];if(V.length>MAXP)return null;let best=1e18,bt=null;
- const perm=(a,k)=>{if(k===a.length){let c=E[0][a[0]];for(let i=0;i+1<a.length;i++)c+=E[a[i]][a[i+1]];c+=E[a[a.length-1]][0];if(c<best-1e-12){best=c;bt=[0,...a,0]}return}
-  for(let i=k;i<a.length;i++){[a[k],a[i]]=[a[i],a[k]];perm(a,k+1);[a[k],a[i]]=[a[i],a[k]]}};
- perm([...V],0);return bt}
+function g1(V){const tr=[{cur:0,cand:[],pick:0}];let cur=0,left=[...V],tour=[0];while(left.length){const sc=left.map(j=>[j,E[cur][j]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const b=sc[0][0];tr.push({cur,cand:sc,pick:b});left=left.filter(x=>x!==b);tour.push(b);cur=b}tour.push(0);return{tour,tr}}
+// G2: quy hoạch động d(i,S) = min_k c(i,k) + d(k,S∖{k}); d(i,∅) = c(i,GA). Mỗi bước truy vết hiển thị c(cur,k) + d(k, S∖{k}).
+function g2(V){const m=V.length,F=1<<m,d=Array.from({length:F},()=>new Float64Array(m).fill(Infinity));
+ for(let i=0;i<m;i++)d[0][i]=E[V[i]][0];
+ for(let S=1;S<F;S++)for(let i=0;i<m;i++){if(S>>i&1)continue;let b=Infinity;for(let k=0;k<m;k++)if(S>>k&1){const v=E[V[i]][V[k]]+d[S^(1<<k)][k];if(v<b)b=v}d[S][i]=b}
+ const tr=[{cur:0,cand:[],pick:0}];let cur=0,S=F-1,tour=[0];
+ while(S){const sc=[];for(let k=0;k<m;k++)if(S>>k&1)sc.push([V[k],E[cur][V[k]]+d[S^(1<<k)][k],k]);sc.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+  const b=sc[0];tr.push({cur,cand:sc.map(x=>[x[0],x[1]]),pick:b[0],sz:m-tour.length+1});tour.push(b[0]);S^=1<<b[2];cur=b[0]}
+ tour.push(0);return{tour,tr,cells:m*F}}
 const met=t=>{let km=0,up=0,kwh=0,mi=0;for(let i=0;i+1<t.length;i++){const a=t[i],b=t[i+1];km+=D[a][b];up+=UP[a][b];kwh+=E[a][b];mi+=T[a][b]}return{km,up,kwh,mi}};
 
-function compute(){const V=[...sel].sort((a,b)=>a-b);const r1=g1(V),r2=g2(V,lam),o=hk(V);return{V,r1,r2,o}}
+function compute(){const V=[...sel].sort((a,b)=>a-b);const r1=g1(V),r2=g2(V);return{V,r1,r2}}
 
 let W=0,H=0,proj;
 function setProj(ids){const box=$('mapbox');W=box.clientWidth;H=box.clientHeight;const pts=(ids.length>1?ids:P.map((_,i)=>i)).map(i=>P[i]);
@@ -137,12 +138,12 @@ function hcol(h){const t=Math.max(0,Math.min(1,(h-1100)/520));const c=[[38,84,17
 
 function draw(){
  const R=compute();const ids=[0,...R.V];setProj(ids);
- const cur=alg==='g1'?R.r1:alg==='g2'?R.r2:null;const tour=alg==='op'?R.o:cur.tour;
- const col=alg==='g1'?'var(--g1)':alg==='g2'?'var(--g2)':'var(--op)';
+ const cur=alg==='g1'?R.r1:R.r2;const tour=cur.tour;
+ const col=alg==='g1'?'var(--g1)':'var(--g2)';
  const maxStep=tour?tour.length-1:0;step=Math.min(step,maxStep);
  let s='';
  if(tour){for(let i=0;i<Math.min(step,maxStep);i++){const lp=legPath(tour[i],tour[i+1]);s+=`<path d="${lp.d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${lp.real?'':'stroke-dasharray="7 6"'} opacity=".9"/>`}}
- const st=cur&&alg!=='op'&&step<maxStep?cur.tr[step+1]:null;
+ const st=step<maxStep?cur.tr[step+1]:null;
  if(st){st.cand.slice(0,4).forEach(([j],r)=>{const a=proj(P[st.cur].lat,P[st.cur].lon),b=proj(P[j].lat,P[j].lon);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${r?1.5:2.5}" stroke-dasharray="3 5" opacity="${r?.45:.9}"/>`})}
  const order={};if(tour)tour.slice(1,-1).forEach((v,i)=>order[v]=i+1);
  for(const i of P.map((_,i)=>i)){const [x,y]=proj(P[i].lat,P[i].lon);if(x<-20||x>W+20||y<-20||y>H+20)continue;const on=i===0||sel.has(i);
@@ -152,18 +153,19 @@ function draw(){
  $('map').innerHTML=s;
  // bảng điểm số của bước
  const nm=i=>esc(P[i].ten);
- let h='';if(alg==='op'){h=R.o?`<h3>Tối ưu (vét cạn 24 thứ tự)</h3><p style="margin:0">${R.o.map(i=>esc(P[i].ma)).join(' → ')}</p><p class="note" style="margin-top:6px">Thử mọi thứ tự ghé 4 điểm, lấy thứ tự ít điện năng nhất. Chỉ là thước đo, không phải thuật toán được so sánh.</p>`:`<h3>Tối ưu</h3><p style="margin:0">Chọn tối đa 4 điểm để tính lời giải tối ưu.</p>`}
- else if(st){const f=alg==='g1'?'km(hiện tại → j)':`km(hiện tại → j) − ${lam.toFixed(2).replace('.',',')}·km(j → Ga)`;h=`<h3>Bước ${step+1}/${maxStep}: đang ở ${nm(st.cur)}</h3><div class="note">Điểm số = ${f}; chọn nhỏ nhất</div><ol>${st.cand.slice(0,6).map(([j,v])=>`<li class="${j===st.pick?'chon':''}">${nm(j)} <span class="sc">${v.toFixed(2).replace('.',',')}</span>${j===st.pick?' ✓':''}</li>`).join('')}</ol>${st.cand.length>6?`<div class="note">… và ${st.cand.length-6} điểm khác</div>`:''}`}
- else if(tour){const m=met(tour);h=`<h3>Lộ trình ${alg==='g1'?'G1':'G2'} hoàn chỉnh</h3><p style="margin:0">${tour.map(i=>esc(P[i].ma)).join(' → ')}</p><p class="note" style="margin-top:6px">${m.km.toFixed(1).replace('.',',')} km · leo ${Math.round(m.up)} m · ${m.kwh.toFixed(2).replace('.',',')} kWh · ${Math.round(m.mi)} phút chạy xe</p>`}
+ let h='';const f2=x=>x.toFixed(2).replace('.',',');
+ if(st&&R.V.length){const f=alg==='g1'?'c(hiện tại, j): điện năng chặng kế tiếp':'c(hiện tại, j) + d(j, S∖{j}): chặng kế tiếp + phần còn lại tối ưu';h=`<h3>Bước ${step+1}/${maxStep}: đang ở ${nm(st.cur)}</h3><div class="note">Điểm số = ${f} (kWh); chọn nhỏ nhất</div><ol>${st.cand.slice(0,6).map(([j,v])=>`<li class="${j===st.pick?'chon':''}">${nm(j)} <span class="sc">${f2(v)}</span>${j===st.pick?' ✓':''}</li>`).join('')}</ol>`}
+ else if(tour&&R.V.length){const m=met(tour);h=`<h3>Lộ trình ${alg==='g1'?'G1 Tham lam':'G2 Quy hoạch động'} hoàn chỉnh</h3><p style="margin:0">${tour.map(i=>esc(P[i].ma)).join(' → ')}</p><p class="note" style="margin-top:6px">${m.km.toFixed(1).replace('.',',')} km · leo ${Math.round(m.up)} m · ${f2(m.kwh)} kWh · ${Math.round(m.mi)} phút chạy xe</p>`}
+ else h='<h3>Chọn điểm tham quan</h3><p class="note">Chọn tối đa 4 điểm ở bên dưới.</p>';
+ $('algnote').textContent=alg==='g1'?'G1 Tham lam: mỗi bước đi tới điểm chưa thăm tốn ít điện nhất từ vị trí hiện tại; không xem lại lựa chọn. O(n²).':`G2 Quy hoạch động: tính bảng d(i, S) = min_k { c(i,k) + d(k, S∖{k}) } cho mọi tập con (${R.r2.cells} ô với ${R.V.length} điểm), rồi truy vết. Luôn tối ưu. O(n²·2ⁿ).`;
  $('step').innerHTML=h;
  // thanh so sánh
- const rows=[['G1 Greedy',R.r1.tour,'var(--g1)'],['G2 Return-Aware',R.r2.tour,'var(--g2)'],['Tối ưu',R.o,'var(--op)']].filter(r=>r[1]);
+ const rows=[['G1 Tham lam',R.r1.tour,'var(--g1)'],['G2 Quy hoạch động',R.r2.tour,'var(--g2)']];
  const mx=Math.max(...rows.map(r=>met(r[1]).kwh),1e-9);
  $('bars').innerHTML=rows.map(([l,t,c])=>{const k=met(t).kwh;return`<div><span>${l}</span><span class="tr"><i style="width:${(k/mx*100).toFixed(1)}%;background:${c}"></i></span><b>${k.toFixed(2).replace('.',',')} kWh</b></div>`}).join('');
  const m1=met(R.r1.tour),m2=met(R.r2.tour);const gain=m1.kwh>0?(1-m2.kwh/m1.kwh)*100:0;
- $('kpi').innerHTML=`<div><b>${R.V.length}</b><span>điểm tham quan</span></div><div><b>${gain>=0?'−':'+'}${Math.abs(gain).toFixed(1).replace('.',',')}%</b><span>điện năng G2 so với G1</span></div><div><b>${R.o?((m2.kwh/met(R.o).kwh-1)*100).toFixed(1).replace('.',',')+'%':'—'}</b><span>G2 vượt tối ưu</span></div>`;
- ['g1','g2','op'].forEach(a=>$('t-'+a).setAttribute('aria-pressed',a===alg));
- $('lamv').textContent=lam.toFixed(2).replace('.',',');$('lam').disabled=alg!=='g2';
+ $('kpi').innerHTML=`<div><b>${R.V.length}</b><span>điểm tham quan</span></div><div><b>${gain>=0?'−':'+'}${Math.abs(gain).toFixed(1).replace('.',',')}%</b><span>điện năng G2 so với G1</span></div><div><b>${(m2.kwh>0?(m1.kwh/m2.kwh-1)*100:0).toFixed(1).replace('.',',')}%</b><span>G1 vượt tối ưu</span></div>`;
+ ['g1','g2'].forEach(a=>$('t-'+a).setAttribute('aria-pressed',a===alg));
  $('b-prev').disabled=step<=0;$('b-next').disabled=step>=maxStep;
 }
 function chips(){$('chips').innerHTML=P.slice(1).map((p,k)=>{const i=k+1;return`<label><input type="checkbox" id="c${i}" data-i="${i}" ${sel.has(i)?'checked':''}>${esc(p.ten)} <small>${Math.round(p.h)} m</small></label>`}).join('')}
@@ -171,8 +173,7 @@ $('chips').addEventListener('change',e=>{const i=+e.target.dataset.i;if(e.target
 const preset=s=>{sel=new Set(s);chips();step=1e9;draw()};
 $('p-vd').onclick=()=>preset(VD);$('p-case').onclick=()=>preset(CASE);$('p-clr').onclick=()=>preset([]);
 $('p-rnd').onclick=()=>{const a=P.map((_,i)=>i).slice(1).sort(()=>Math.random()-.5).slice(0,MAXP);preset(a)};
-['g1','g2','op'].forEach(a=>$('t-'+a).onclick=()=>{alg=a;step=a==='op'?1e9:0;draw()});
-$('lam').value=lam;$('lam').oninput=e=>{lam=+e.target.value;draw()};
+['g1','g2'].forEach(a=>$('t-'+a).onclick=()=>{alg=a;step=0;draw()});
 $('b-next').onclick=()=>{step++;draw()};$('b-prev').onclick=()=>{step=Math.max(0,step-1);draw()};
 $('b-first').onclick=()=>{step=0;draw()};$('b-last').onclick=()=>{step=1e9;draw()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){step++;draw()}else if(e.key==='ArrowLeft'){step=Math.max(0,step-1);draw()}});
