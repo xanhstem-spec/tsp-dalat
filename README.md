@@ -1,10 +1,6 @@
 # Lộ trình xe điện tham quan Đà Lạt: Nearest Neighbor Greedy vs Held–Karp DP
 
-Tiểu luận kết thúc học phần **Phân tích và đánh giá thuật toán nâng cao** – Thạc sĩ CNTT CTK34, Trường Đại học Đà Lạt.
-
-**Nhóm 5** (GVHD: TS Nguyễn Thị Lương): Lương Đình Dũng (2601069, nhóm trưởng) · Phạm Tuấn Anh (2601063) · Trần Việt Nhân (2601080)
-
-Kho mã nguồn: `https://github.com/<tài-khoản>/tsp-dalat` *(thay `<tài-khoản>` sau khi tạo repo)*
+Kho mã nguồn: `https://github.com/xanhstem-spec/tsp-dalat` 
 
 Bài toán: một xe điện du lịch xuất phát từ **Ga Đà Lạt**, đi qua 4 điểm tham quan rồi quay về Ga (bài toán người du lịch có hướng).
 Chi phí thật của mỗi chặng là **điện năng theo địa hình**: `E = 0,14·km + 0,0083·(mét phải leo)` kWh (100 m leo ≈ 6 km đường bằng).
