@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình tham quan Đà Lạt</title>
+<meta name="claude:search" content="Bản đồ tương tác so sánh Nearest Neighbor Greedy (tham lam láng giềng gần nhất) và Held–Karp DP (quy hoạch động) cho bài toán lập lộ trình xe điện tham quan Đà Lạt xuất phát và quay về Ga Đà Lạt. Người xem chọn 4 điểm tham quan, chạy từng bước hai thuật toán, xem điểm số mỗi bước và so km, độ cao phải leo, điện năng trên đường bộ thật. Dạng bài toán người du lịch (TSP).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Ý tưởng: tấm bản đồ hướng dẫn tham quan của một nhà xe du lịch Đà Lạt; nền xanh rừng thông, các tuyến vẽ như nét bút dạ trên bản đồ. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#14231d,#e6efe9);--mute:light-dark(#5b6b63,#9fb2a8);--pine:light-dark(#173b2f,#10261f);--mist:light-dark(#eef4ef,#16221d);--line:light-dark(#d5e0d8,#2a3a33);--g1:light-dark(#c0392b,#ff7b6b);--g2:light-dark(#1d6fb8,#6cb8ff);--op:light-dark(#b7791f,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pine);color:#eaf3ee;padding:22px max(16px,4vw) 18px}
+header .w{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#b9d2c5;max-width:62ch}
+.kpi{display:flex;gap:22px;flex-wrap:wrap}
+.kpi div{min-width:7.5em}.kpi b{display:block;font-size:26px;font-weight:800;color:#fff;white-space:nowrap}.kpi span{font-size:13px;color:#b9d2c5}
+</style>
+<header><div class="w">
+  <div><h1>Lộ trình tham quan Đà Lạt</h1>
+  <p>Xe điện du lịch xuất phát và quay về Ga Đà Lạt. So sánh G1 Nearest Neighbor Greedy (tham lam láng giềng gần nhất) và G2 Held–Karp DP (quy hoạch động, lời giải tối ưu) trên đường bộ thật, chi phí là điện năng theo địa hình.</p></div>
+  <div class="kpi" id="kpi"></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 8px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--mist);border:1px solid var(--line);border-radius:14px;position:relative;min-height:420px;height:min(68vh,640px)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--mist);stroke-width:4px}
+.legend{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--mist) 85%,transparent);padding:6px 10px;border-radius:8px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin:0 6px 2px 10px;vertical-align:middle}
+.panel{display:flex;flex-direction:column;gap:16px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.tabs button[aria-pressed=true]{border-color:currentColor;background:var(--mist)}
+.tabs .g1{color:var(--g1)}.tabs .g2{color:var(--g2)}.tabs .op{color:var(--op)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{font-weight:600}
+input[type=range]{flex:1;accent-color:var(--g2);min-width:140px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--mist)}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bars .tr{height:14px;background:var(--mist);border-radius:7px;overflow:hidden}.bars .tr i{display:block;height:100%;border-radius:7px}
+.bars b{text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:0}
+.step{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:15px}
+.step h3{font-size:17px;margin-bottom:6px}
+.step ol{margin:6px 0 0;padding-left:1.3em}.step li.chon{font-weight:700}
+.step .sc{font-variant-numeric:tabular-nums;color:var(--mute)}
+</style>
+<main>
+  <div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Bản đồ các điểm tham quan và lộ trình"></svg>
+    <div class="legend"><i style="background:var(--g1)"></i>G1 NN Greedy<i style="background:var(--g2)"></i>G2 Held–Karp DP · nét đứt: nối thẳng</div></div>
+  <div class="panel">
+    <div class="tabs" role="group" aria-label="Thuật toán">
+      <button class="g1" id="t-g1" aria-pressed="true">G1 NN Greedy</button>
+      <button class="g2" id="t-g2" aria-pressed="false">G2 Held–Karp DP</button>
+    </div>
+    <p class="note" id="algnote"></p>
+    <div class="row">
+      <button class="btn" id="b-first" aria-label="Về đầu">⏮</button>
+      <button class="btn" id="b-prev">← Bước trước</button>
+      <button class="btn" id="b-next">Bước sau →</button>
+      <button class="btn" id="b-last" aria-label="Xem cả lộ trình">⏭</button>
+    </div>
+    <div class="step" id="step"></div>
+    <div><h3 style="font-size:17px;margin-bottom:4px">Điện năng cả lộ trình</h3><div class="bars" id="bars"></div>
+    <p class="note">Điện năng = 0,14 kWh/km + 0,0083 kWh cho mỗi mét phải leo (100 m leo ≈ 6 km đường bằng).</p></div>
+  </div>
+</main>
+
+<style>
+.pick{max-width:1240px;margin:0 auto;padding:12px max(16px,4vw) 36px}
+.pick h2{font-size:22px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:15px;min-height:40px}
+.chips input{accent-color:var(--pine);width:18px;height:18px}
+.chips small{color:var(--mute)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 32px;font-size:13px;color:var(--mute)}
+</style>
+<section class="pick">
+  <h2>Chọn 4 điểm tham quan</h2>
+  <div class="presets">
+    <button class="btn" id="p-vd">Ví dụ 4 điểm</button>
+    <button class="btn" id="p-case">Tour phổ biến: Hồ Xuân Hương, Datanla, Prenn, Langbiang</button>
+    <button class="btn" id="p-rnd">Ngẫu nhiên 4 điểm</button>
+    <button class="btn" id="p-clr">Bỏ chọn hết</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="note" style="margin-top:10px" id="limit">Mỗi tour gồm tối đa 4 điểm (như thực nghiệm); bỏ chọn một điểm trước khi chọn điểm khác. G2 Held–Karp DP luôn cho lời giải tối ưu.</p>
+</section>
+<footer>Dữ liệu: tọa độ OpenStreetMap/Nominatim; quãng đường và thời gian đường ô tô OSRM; độ cao Copernicus DEM 90 m qua Open-Meteo, lấy mẫu mỗi 200 m dọc tuyến (12/2026). Hình dạng đường vẽ thật cho các chặng giữa Ga và 13 điểm của ví dụ/tour mẫu; chặng khác nối thẳng. Đồ án môn Phân tích và thiết kế thuật toán nâng cao – Thạc sĩ CNTT CTK34, Trường Đại học Đà Lạt.</footer>
+
+<script>/*DATA*/</script>
+<script>
+{
+const P=DATA.places,D=DATA.D,UP=DATA.UP,T=DATA.T,G=DATA.geom,A=DATA.a,B=DATA.b,n=P.length;
+const E=D.map((r,i)=>r.map((d,j)=>i===j?0:A*d+B*UP[i][j]));
+const VD=[1,4,5,27],CASE=[2,6,15,23],MAXP=4;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sel=new Set(VD),alg='g1',step=0;
+
+function g1(V){const tr=[{cur:0,cand:[],pick:0}];let cur=0,left=[...V],tour=[0];while(left.length){const sc=left.map(j=>[j,E[cur][j]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const b=sc[0][0];tr.push({cur,cand:sc,pick:b});left=left.filter(x=>x!==b);tour.push(b);cur=b}tour.push(0);return{tour,tr}}
+// G2 Held–Karp DP: d(i,S) = min_k c(i,k) + d(k,S∖{k}); d(i,∅) = c(i,GA). Mỗi bước truy vết hiển thị c(cur,k) + d(k, S∖{k}).
+function g2(V){const m=V.length,F=1<<m,d=Array.from({length:F},()=>new Float64Array(m).fill(Infinity));
+ for(let i=0;i<m;i++)d[0][i]=E[V[i]][0];
+ for(let S=1;S<F;S++)for(let i=0;i<m;i++){if(S>>i&1)continue;let b=Infinity;for(let k=0;k<m;k++)if(S>>k&1){const v=E[V[i]][V[k]]+d[S^(1<<k)][k];if(v<b)b=v}d[S][i]=b}
+ const tr=[{cur:0,cand:[],pick:0}];let cur=0,S=F-1,tour=[0];
+ while(S){const sc=[];for(let k=0;k<m;k++)if(S>>k&1)sc.push([V[k],E[cur][V[k]]+d[S^(1<<k)][k],k]);sc.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+  const b=sc[0];tr.push({cur,cand:sc.map(x=>[x[0],x[1]]),pick:b[0],sz:m-tour.length+1});tour.push(b[0]);S^=1<<b[2];cur=b[0]}
+ tour.push(0);return{tour,tr,cells:m*F}}
+const met=t=>{let km=0,up=0,kwh=0,mi=0;for(let i=0;i+1<t.length;i++){const a=t[i],b=t[i+1];km+=D[a][b];up+=UP[a][b];kwh+=E[a][b];mi+=T[a][b]}return{km,up,kwh,mi}};
+
+function compute(){const V=[...sel].sort((a,b)=>a-b);const r1=g1(V),r2=g2(V);return{V,r1,r2}}
+
+let W=0,H=0,proj;
+function setProj(ids){const box=$('mapbox');W=box.clientWidth;H=box.clientHeight;const pts=(ids.length>1?ids:P.map((_,i)=>i)).map(i=>P[i]);
+ let la0=Math.min(...pts.map(p=>p.lat)),la1=Math.max(...pts.map(p=>p.lat)),lo0=Math.min(...pts.map(p=>p.lon)),lo1=Math.max(...pts.map(p=>p.lon));
+ const k=Math.cos(11.95*Math.PI/180),pad=46;let sx=(W-2*pad)/((lo1-lo0)*k||1e-3),sy=(H-2*pad)/((la1-la0)||1e-3),s=Math.min(sx,sy);
+ const cx=(lo0+lo1)/2,cy=(la0+la1)/2;proj=(la,lo)=>[W/2+(lo-cx)*k*s,H/2-(la-cy)*s]}
+function legPath(a,b){const k=Math.min(a,b)+'-'+Math.max(a,b);let g=G[k];let real=!!g;if(g){if(a>b)g=[...g].reverse()}else g=[[P[a].lat,P[a].lon],[P[b].lat,P[b].lon]];return{d:'M'+g.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L'),real}}
+function hcol(h){const t=Math.max(0,Math.min(1,(h-1100)/520));const c=[[38,84,170],[90,170,120],[230,205,120],[150,110,90]];const x=t*3,i=Math.min(2,Math.floor(x)),f=x-i;return`rgb(${c[i].map((v,q)=>Math.round(v+(c[i+1][q]-v)*f)).join(',')})`}
+
+function draw(){
+ const R=compute();const ids=[0,...R.V];setProj(ids);
+ const cur=alg==='g1'?R.r1:R.r2;const tour=cur.tour;
+ const col=alg==='g1'?'var(--g1)':'var(--g2)';
+ const maxStep=tour?tour.length-1:0;step=Math.min(step,maxStep);
+ let s='';
+ if(tour){for(let i=0;i<Math.min(step,maxStep);i++){const lp=legPath(tour[i],tour[i+1]);s+=`<path d="${lp.d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${lp.real?'':'stroke-dasharray="7 6"'} opacity=".9"/>`}}
+ const st=step<maxStep?cur.tr[step+1]:null;
+ if(st){st.cand.slice(0,4).forEach(([j],r)=>{const a=proj(P[st.cur].lat,P[st.cur].lon),b=proj(P[j].lat,P[j].lon);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${r?1.5:2.5}" stroke-dasharray="3 5" opacity="${r?.45:.9}"/>`})}
+ const order={};if(tour)tour.slice(1,-1).forEach((v,i)=>order[v]=i+1);
+ for(const i of P.map((_,i)=>i)){const [x,y]=proj(P[i].lat,P[i].lon);if(x<-20||x>W+20||y<-20||y>H+20)continue;const on=i===0||sel.has(i);
+  if(i===0){s+=`<path d="M${x},${y-13}l3.8,8.2 9,.8-6.8,6 2,8.8-8-4.6-8,4.6 2-8.8-6.8-6 9-.8z" fill="var(--pine)" stroke="var(--bg)" stroke-width="1.5"/>`}
+  else s+=`<circle cx="${x}" cy="${y}" r="${on?8:4}" fill="${on?hcol(P[i].h):'var(--line)'}" stroke="${on?'var(--ink)':'none'}" stroke-width="1.2"/>`;
+  if(on){const vis=order[i]&&order[i]<=step?order[i]:'';s+=`<text x="${x+11}" y="${y+4}">${esc(P[i].ma)}${vis?' · '+vis:''}</text>`}}
+ $('map').innerHTML=s;
+ // bảng điểm số của bước
+ const nm=i=>esc(P[i].ten);
+ let h='';const f2=x=>x.toFixed(2).replace('.',',');
+ if(st&&R.V.length){const f=alg==='g1'?'c(hiện tại, j): điện năng chặng kế tiếp':'c(hiện tại, j) + d(j, S∖{j}): chặng kế tiếp + phần còn lại tối ưu';h=`<h3>Bước ${step+1}/${maxStep}: đang ở ${nm(st.cur)}</h3><div class="note">Điểm số = ${f} (kWh); chọn nhỏ nhất</div><ol>${st.cand.slice(0,6).map(([j,v])=>`<li class="${j===st.pick?'chon':''}">${nm(j)} <span class="sc">${f2(v)}</span>${j===st.pick?' ✓':''}</li>`).join('')}</ol>`}
+ else if(tour&&R.V.length){const m=met(tour);h=`<h3>Lộ trình ${alg==='g1'?'G1 NN Greedy':'G2 Held–Karp DP'} hoàn chỉnh</h3><p style="margin:0">${tour.map(i=>esc(P[i].ma)).join(' → ')}</p><p class="note" style="margin-top:6px">${m.km.toFixed(1).replace('.',',')} km · leo ${Math.round(m.up)} m · ${f2(m.kwh)} kWh · ${Math.round(m.mi)} phút chạy xe</p>`}
+ else h='<h3>Chọn điểm tham quan</h3><p class="note">Chọn tối đa 4 điểm ở bên dưới.</p>';
+ $('algnote').textContent=alg==='g1'?'G1 Nearest Neighbor Greedy: mỗi bước đi tới điểm chưa thăm tốn ít điện nhất từ vị trí hiện tại; không xem lại lựa chọn. O(n²).':`G2 Held–Karp DP: tính bảng d(i, S) = min_k { c(i,k) + d(k, S∖{k}) } cho mọi tập con (${R.r2.cells} ô với ${R.V.length} điểm), rồi truy vết. Luôn tối ưu. O(n²·2ⁿ).`;
+ $('step').innerHTML=h;
+ // thanh so sánh
+ const rows=[['G1 NN Greedy',R.r1.tour,'var(--g1)'],['G2 Held–Karp DP',R.r2.tour,'var(--g2)']];
+ const mx=Math.max(...rows.map(r=>met(r[1]).kwh),1e-9);
+ $('bars').innerHTML=rows.map(([l,t,c])=>{const k=met(t).kwh;return`<div><span>${l}</span><span class="tr"><i style="width:${(k/mx*100).toFixed(1)}%;background:${c}"></i></span><b>${k.toFixed(2).replace('.',',')} kWh</b></div>`}).join('');
+ const m1=met(R.r1.tour),m2=met(R.r2.tour);const gain=m1.kwh>0?(1-m2.kwh/m1.kwh)*100:0;
+ $('kpi').innerHTML=`<div><b>${R.V.length}</b><span>điểm tham quan</span></div><div><b>${gain>=0?'−':'+'}${Math.abs(gain).toFixed(1).replace('.',',')}%</b><span>điện năng G2 so với G1</span></div><div><b>${(m2.kwh>0?(m1.kwh/m2.kwh-1)*100:0).toFixed(1).replace('.',',')}%</b><span>G1 vượt tối ưu</span></div>`;
+ ['g1','g2'].forEach(a=>$('t-'+a).setAttribute('aria-pressed',a===alg));
+ $('b-prev').disabled=step<=0;$('b-next').disabled=step>=maxStep;
+}
+function chips(){$('chips').innerHTML=P.slice(1).map((p,k)=>{const i=k+1;return`<label><input type="checkbox" id="c${i}" data-i="${i}" ${sel.has(i)?'checked':''}>${esc(p.ten)} <small>${Math.round(p.h)} m</small></label>`}).join('')}
+$('chips').addEventListener('change',e=>{const i=+e.target.dataset.i;if(e.target.checked){if(sel.size>=MAXP){e.target.checked=false;$('limit').style.color='var(--g1, #b91c1c)';return}sel.add(i)}else sel.delete(i);$('limit').style.color='';step=1e9;draw()});
+const preset=s=>{sel=new Set(s);chips();step=1e9;draw()};
+$('p-vd').onclick=()=>preset(VD);$('p-case').onclick=()=>preset(CASE);$('p-clr').onclick=()=>preset([]);
+$('p-rnd').onclick=()=>{const a=P.map((_,i)=>i).slice(1).sort(()=>Math.random()-.5).slice(0,MAXP);preset(a)};
+['g1','g2'].forEach(a=>$('t-'+a).onclick=()=>{alg=a;step=0;draw()});
+$('b-next').onclick=()=>{step++;draw()};$('b-prev').onclick=()=>{step=Math.max(0,step-1);draw()};
+$('b-first').onclick=()=>{step=0;draw()};$('b-last').onclick=()=>{step=1e9;draw()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){step++;draw()}else if(e.key==='ArrowLeft'){step=Math.max(0,step-1);draw()}});
+chips();draw();
+const ro=new ResizeObserver(()=>draw());ro.observe($('mapbox'));
+}
+</script>
+</body>
+</html>

@@ -112,8 +112,8 @@ def make_all(net, out):
 
         # 2. Ví dụ tay: G1 và G2 trên đường bộ thật
         fig, axs = plt.subplots(1, 2, figsize=(11, 5.2), dpi=200); fig.patch.set_facecolor(T["bg"])
-        for ax, (nm, t, col, ls) in zip(axs, (("G1 – Tham lam (nét liền)", out["vd"]["g1"]["tour"], T["g1"], LS1),
-                                              ("G2 – Quy hoạch động (nét đứt)", out["vd"]["g2"]["tour"], T["g2"], LS2))):
+        for ax, (nm, t, col, ls) in zip(axs, (("G1 – Nearest Neighbor Greedy (nét liền)", out["vd"]["g1"]["tour"], T["g1"], LS1),
+                                              ("G2 – Held–Karp DP (nét đứt)", out["vd"]["g2"]["tour"], T["g2"], LS2))):
             _basemap(ax, net, T, G, sub=[0] + VD, size=60); _draw_tour(ax, G, t, col, lw=3, ls=ls); _zoom(ax, net, VD, 0.008); _numbers(ax, net, t, T["fg"])
             m = tour_metrics(net, t)
             ax.set_title(f"{nm}\n{' → '.join(net.code(x) for x in t)}\n{m['km']:.1f} km · leo {m['leo']:.0f} m · {m['kwh']:.2f} kWh", fontsize=10, color=T["fg"])
@@ -125,21 +125,21 @@ def make_all(net, out):
         ax = axs[0]; x = np.array([float(r["kwh_g2"]) for r in rows]); y = np.array([float(r["kwh_g1"]) for r in rows])
         ax.scatter(x, y, s=16, facecolors="none", edgecolors=T["fg"], lw=0.8, label="một tour 4 điểm")
         lim = [0, max(y) * 1.05]; ax.plot(lim, lim, color=T["fg"], ls=":", lw=1, label="G1 = G2 (đạt tối ưu)")
-        ax.set_xlim(lim); ax.set_ylim(lim); ax.set_xlabel("G2 – Quy hoạch động (kWh, tối ưu)"); ax.set_ylabel("G1 – Tham lam (kWh)")
+        ax.set_xlim(lim); ax.set_ylim(lim); ax.set_xlabel("G2 – Held–Karp DP (kWh, tối ưu)"); ax.set_ylabel("G1 – NN Greedy (kWh)")
         ax.set_title(f"{len(rows)} bộ: mọi điểm nằm trên hoặc phía trên đường chéo", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5, loc="upper left")
         ax = axs[1]; gr = out["when"]["groups"]
         ax.bar(range(len(gr)), [g["vuot"] for g in gr], width=0.6, **k1)
         for i, g in enumerate(gr):
             ax.text(i, g["vuot"] + 0.2, f"{g['vuot']:.1f}%\n({g['so_bo']} bộ)", ha="center", fontsize=9, color=T["fg"])
         ax.set_xticks(range(len(gr))); ax.set_xticklabels([g["nhom"] for g in gr]); ax.set_ylabel("G1 vượt tối ưu TB (%)"); ax.set_xlabel("Chênh lệch độ cao trong tour")
-        ax.set_ylim(0, max(g["vuot"] for g in gr) * 1.35); ax.set_title("Tham lam kém nhiều khi tour ít dốc", fontsize=11, weight="bold"); _style(ax, T)
+        ax.set_ylim(0, max(g["vuot"] for g in gr) * 1.35); ax.set_title("NN Greedy kém nhiều khi tour ít dốc", fontsize=11, weight="bold"); _style(ax, T)
         fig.tight_layout(); fig.savefig(f"{FG}/ket_qua{sf}.png", facecolor=T["bg"]); plt.close()
 
         # 4. Phân phối mức vượt tối ưu của G1 trên toàn bộ 17.550 bộ
         A = out["all"]; h = np.array(A["hist"]); bins = np.arange(0, len(h) + 1)
         fig, ax = plt.subplots(figsize=(8, 3.6), dpi=200); fig.patch.set_facecolor(T["bg"])
-        ax.bar(bins[:-1] + 0.5, h, width=1.0, **k1, label=f"G1 – Tham lam: TB {A['mean']:.1f}%, trung vị {A['q']['50']:.1f}%")
-        ax.axvline(0, color=T["fg"], lw=2.5, ls=LS2, label=f"G2 – Quy hoạch động: luôn 0%")
+        ax.bar(bins[:-1] + 0.5, h, width=1.0, **k1, label=f"G1 – NN Greedy: TB {A['mean']:.1f}%, trung vị {A['q']['50']:.1f}%")
+        ax.axvline(0, color=T["fg"], lw=2.5, ls=LS2, label=f"G2 – Held–Karp DP: luôn 0%")
         ax.set_xlabel("Điện năng vượt so với tối ưu (%)"); ax.set_ylabel("Số bộ 4 điểm"); ax.set_xlim(-0.8, 35); _style(ax, T); _legend(ax, T, fontsize=9)
         fig.tight_layout(); fig.savefig(f"{FG}/sai_lech{sf}.png", facecolor=T["bg"]); plt.close()
 
@@ -147,13 +147,13 @@ def make_all(net, out):
         sc_ = _read("results/scaling.csv"); dp = _read("results/scaling_dp.csv")
         fig, axs = plt.subplots(1, 2, figsize=(11, 4), dpi=200); fig.patch.set_facecolor(T["bg"])
         ax = axs[0]; ns = np.array([float(r["n"]) for r in dp]); t1 = np.array([float(r["ms_g1"]) for r in dp]); t2 = np.array([float(r["ms_g2"]) for r in dp])
-        ax.semilogy(ns, t1, "o-", color=T["g1"], lw=2, ms=6, label="G1 – Tham lam O(n²)")
-        ax.semilogy(ns, t2, "s--", color=T["g2"], lw=2, ms=6, mfc="none", mew=1.6, label="G2 – Quy hoạch động O(n²·2ⁿ)")
+        ax.semilogy(ns, t1, "o-", color=T["g1"], lw=2, ms=6, label="G1 – NN Greedy O(n²)")
+        ax.semilogy(ns, t2, "s--", color=T["g2"], lw=2, ms=6, mfc="none", mew=1.6, label="G2 – Held–Karp DP O(n²·2ⁿ)")
         ax.axhline(100, color=T["fg"], ls=":", lw=1); ax.text(4.1, 120, "100 ms", fontsize=8.5, color=T["fg"])
         ax.set_xlabel("n (số điểm tham quan, dữ liệu thật)"); ax.set_ylabel("ms (thang log)"); ax.set_title("n = 4 … 15 trên dữ liệu thật", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
         ax = axs[1]; nn_ = np.array([float(r["n"]) for r in sc_]); tt = np.array([float(r["ms_g1"]) for r in sc_])
-        ax.loglog(nn_, tt, "o-", color=T["g1"], lw=2, label="G1 – Tham lam"); ax.loglog(nn_, tt[0] * (nn_ / nn_[0]) ** 2, ":", color=T["fg"], lw=1, label="tham chiếu O(n²)")
-        ax.set_xlabel("n (bộ tổng hợp)"); ax.set_ylabel("ms"); ax.set_title("Tham lam tới n = 1.600: bậc hai", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
+        ax.loglog(nn_, tt, "o-", color=T["g1"], lw=2, label="G1 – NN Greedy"); ax.loglog(nn_, tt[0] * (nn_ / nn_[0]) ** 2, ":", color=T["fg"], lw=1, label="tham chiếu O(n²)")
+        ax.set_xlabel("n (bộ tổng hợp)"); ax.set_ylabel("ms"); ax.set_title("NN Greedy tới n = 1.600: bậc hai", fontsize=11, weight="bold"); _style(ax, T); _legend(ax, T, fontsize=8.5)
         fig.tight_layout(); fig.savefig(f"{FG}/thoi_gian{sf}.png", facecolor=T["bg"]); plt.close()
 
         # 6. Độ nhạy hệ số
@@ -171,7 +171,7 @@ def make_all(net, out):
         cs = out["case"]
         from .experiments import CASE
         fig, axs = plt.subplots(1, 2, figsize=(10, 7.2), dpi=200); fig.patch.set_facecolor(T["bg"])
-        for ax, (nm, col, ls, label) in zip(axs, (("G1", T["g1"], LS1, "G1 – Tham lam (nét liền)"), ("G2", T["g2"], LS2, "G2 – Quy hoạch động (nét đứt)"))):
+        for ax, (nm, col, ls, label) in zip(axs, (("G1", T["g1"], LS1, "G1 – Nearest Neighbor Greedy (nét liền)"), ("G2", T["g2"], LS2, "G2 – Held–Karp DP (nét đứt)"))):
             t = cs[nm]["tour"]; _basemap(ax, net, T, G, sub=[0] + CASE, size=40); _draw_tour(ax, G, t, col, lw=2.8, ls=ls)
             _zoom(ax, net, CASE, 0.006, G, [cs[k]["tour"] for k in cs]); _numbers(ax, net, t, T["fg"])
             ax.set_title(f"{label}\n{cs[nm]['km']:.1f} km · leo {cs[nm]['leo']:.0f} m · {cs[nm]['kwh']:.2f} kWh", fontsize=10.5, color=T["fg"], weight="bold")

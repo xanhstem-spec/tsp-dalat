@@ -3,9 +3,9 @@
 Đầu vào chung: V = danh sách điểm phải đi (không gồm điểm xuất phát), s = điểm xuất phát/quay về (Ga Đà Lạt),
 C[i][j] = chi phí đi i → j. Trong tiểu luận C = E: điện năng theo địa hình (kWh) = a·km + b·mét leo.
 
-G1  Tham lam (Greedy, láng giềng gần nhất): từ điểm hiện tại đi tới điểm CHƯA THĂM có c(cur, j) nhỏ nhất.
+G1  Nearest Neighbor Greedy (NN Greedy – tham lam láng giềng gần nhất): từ điểm hiện tại đi tới điểm CHƯA THĂM có c(cur, j) nhỏ nhất.
     O(n²), không bảo đảm tối ưu.
-G2  Quy hoạch động (ký hiệu như bài giảng): d(i, S) = chi phí nhỏ nhất đi từ i về s, qua mỗi điểm của S đúng một lần.
+G2  Held–Karp DP (quy hoạch động trên tập con, ký hiệu như bài giảng): d(i, S) = chi phí nhỏ nhất đi từ i về s, qua mỗi điểm của S đúng một lần.
         d(i, ∅) = c(i, s);   d(i, S) = min_{k ∈ S} { c(i, k) + d(k, S∖{k}) };   đáp số d(s, V).
     J(i, S) lưu điểm k đạt min để truy vết lộ trình. O(n²·2ⁿ) thời gian, O(n·2ⁿ) bộ nhớ, luôn tối ưu.
 brute_force: vét cạn n! thứ tự – chỉ dùng trong kiểm thử để kiểm tra G2.
@@ -27,7 +27,7 @@ def greedy_nn(V, C, s=0, trace=None):
 
 
 def dp_tsp(V, C, s=0, table=None):
-    """G2. Quy hoạch động trên tập con. S được mã hóa bằng mặt nạ bit trên chỉ số của V.
+    """G2. Held–Karp DP (quy hoạch động trên tập con). S được mã hóa bằng mặt nạ bit trên chỉ số của V.
     d[S][i]: đi từ V[i] về s qua đúng các điểm của S (V[i] ∉ S). Tính theo |S| tăng dần (mặt nạ tăng dần)."""
     V = list(V); n = len(V)
     if n == 0:

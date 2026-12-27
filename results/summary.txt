@@ -7,15 +7,15 @@
   Tham số mô hình: {'a': 0.14, 'b': 0.0083}
   Dữ liệu: 28 điểm (0 = Ga Đà Lạt), độ cao 1123–1619 m; 100 m leo ≈ 5.9 km đường bằng
   Mỗi bộ dữ liệu: Ga Đà Lạt + 4 điểm tham quan chọn ngẫu nhiên trong 27 điểm (có 17550 bộ khác nhau)
-  Cả hai thuật toán dùng cùng ma trận chi phí E (kWh). G1 = Tham lam (láng giềng gần nhất), G2 = Quy hoạch động.
+  Cả hai thuật toán dùng cùng ma trận chi phí E (kWh). G1 = Nearest Neighbor Greedy, G2 = Held–Karp DP.
 
 === [1] VÍ DỤ BÀI GIẢNG (Chương 2, mục 2.3.2): ma trận chi phí 4 thành phố, có hướng ===
   |S| = 0: d(2, ∅) = 5.00; d(3, ∅) = 6.00; d(4, ∅) = 8.00
   |S| = 1: d(3, {2}) = 18.00 [J = 2]; d(4, {2}) = 13.00 [J = 2]; d(2, {3}) = 15.00 [J = 3]; d(4, {3}) = 15.00 [J = 3]; d(2, {4}) = 18.00 [J = 4]; d(3, {4}) = 20.00 [J = 4]
   |S| = 2: d(4, {2, 3}) = 23.00 [J = 2]; d(3, {2, 4}) = 25.00 [J = 4]; d(2, {3, 4}) = 25.00 [J = 4]
   |S| = 3: d(1, V) = min{10.00 + 25.00; 15.00 + 25.00; 20.00 + 23.00} = 35.00 [J = 2]
-  G2 Quy hoạch động: 1 → 2 → 4 → 3 → 1 = 35
-  G1 Tham lam      : 1 → 2 → 3 → 4 → 1 = 39
+  G2 Held–Karp DP  : 1 → 2 → 4 → 3 → 1 = 35
+  G1 NN Greedy     : 1 → 2 → 3 → 4 → 1 = 39
 
 === [2] VÍ DỤ ĐÀ LẠT 4 ĐIỂM ===
   Các điểm: GA = Ga Đà Lạt (1504 m), CHO = Chợ Đà Lạt (1502 m), D3 = Dinh III Bảo Đại (1536 m), TVTL = Thiền viện Trúc Lâm (1426 m), CT = Ga cáp treo Robin (1542 m)
@@ -25,13 +25,13 @@
     D3    GA: 0.78  CHO: 0.44  TVTL: 0.80  CT: 1.08
     TVTL  GA: 2.68  CHO: 1.58  D3: 1.64  CT: 2.15
     CT    GA: 0.90  CHO: 0.88  D3: 1.33  TVTL: 1.35
-  G1 Tham lam:
+  G1 Nearest Neighbor Greedy:
     tại GA: CHO=0.45, CT=0.96, D3=1.10, TVTL=2.19  → chọn CHO
     tại CHO: D3=0.89, CT=1.07, TVTL=1.16  → chọn D3
     tại D3: TVTL=0.80, CT=1.08  → chọn TVTL
     tại TVTL: CT=2.15  → chọn CT
     ⇒ GA → CHO → D3 → TVTL → CT → GA: 18.93 km, leo 305 m, 5.18 kWh
-  G2 Quy hoạch động – bảng d(i, S) theo |S|:
+  G2 Held–Karp DP – bảng d(i, S) theo |S|:
     |S| = 0 (4 giá trị): d(CHO, ∅) = 0.51; d(D3, ∅) = 0.78; d(TVTL, ∅) = 2.68; d(CT, ∅) = 0.90
     |S| = 1 (12 giá trị): d(D3, {CHO}) = 0.96 [J = CHO]; d(TVTL, {CHO}) = 2.09 [J = CHO]; d(CT, {CHO}) = 1.39 [J = CHO]; d(CHO, {D3}) = 1.67 [J = D3] …
     |S| = 2 (12 giá trị): d(TVTL, {CHO, D3}) = 2.60 [J = D3]; d(CT, {CHO, D3}) = 2.29 [J = D3]; d(D3, {CHO, TVTL}) = 2.89 [J = TVTL]; d(CT, {CHO, TVTL}) = 3.44 [J = TVTL] …
@@ -39,8 +39,8 @@
     |S| = 4 (1 giá trị): d(GA, V) = min{0.45 + 4.74; 1.10 + 4.34; 2.19 + 4.06; 0.96 + 3.95} = 4.91 [J = CT]
     ⇒ GA → CT → TVTL → D3 → CHO → GA: 18.03 km, leo 288 m, 4.91 kWh
 
-=== [3] THỰC NGHIỆM CHÍNH: 120 bộ 4 điểm (seed 2000+, không trùng nhau), G1 Tham lam vs G2 Quy hoạch động ===
-  Trung bình: kWh G1=10.528 G2=9.972 (G1 vượt tối ưu 6.01%)  km G1=40.69 G2=38.63  leo G1=582 G2=550 m  phút G1=46.0 G2=44.1  µs G1=1.08 G2=12.72
+=== [3] THỰC NGHIỆM CHÍNH: 120 bộ 4 điểm (seed 2000+, không trùng nhau), G1 Nearest Neighbor Greedy vs G2 Held–Karp DP ===
+  Trung bình: kWh G1=10.528 G2=9.972 (G1 vượt tối ưu 6.01%)  km G1=40.69 G2=38.63  leo G1=582 G2=550 m  phút G1=46.0 G2=44.1  µs G1=1.12 G2=13.19
   G1 đạt tối ưu 8/120 bộ; vượt tối ưu tối đa 26.0%; trung vị 4.74%
   Kiểm định cặp đôi (α = 0,05); 'thắng' = G2 nhỏ hơn G1; H0: hai thuật toán như nhau
    điện năng (kWh)           G2 nhỏ hơn/hòa/lớn hơn=112/8/0  N'=112  W=0.0  p(Wilcoxon)=4.10e-20  p(1 phía)=2.05e-20  p(Pratt)=3.05e-21  p(dấu)=3.85e-34  p(Holm)=1.64e-19  r=0.87  → BÁC H0
@@ -56,7 +56,7 @@
     vượt tối ưu > 10%: 18.2% số bộ
     vượt tối ưu > 20%: 1.9% số bộ
 
-=== [4] KHI NÀO THAM LAM KÉM NHIỀU? ===
+=== [4] KHI NÀO NN GREEDY KÉM NHIỀU? ===
   (dự đoán H2) Spearman giữa điện năng chặng cuối về Ga của G1 và mức G1 vượt tối ưu: ρ = -0.19, p = 4.09e-02
   (khám phá) Spearman giữa chênh lệch độ cao trong tour và mức G1 vượt tối ưu: ρ = -0.40, p = 6.56e-06
   chênh cao < 100 m  :  52 bộ, G1 vượt tối ưu TB   8.1% (tối đa 23.8%), G1 đạt tối ưu 2 bộ, phần điện để leo dốc 39%
@@ -85,26 +85,26 @@
   (b) Ước tính điện năng chỉ theo km (a·km, bỏ qua độ leo) thấp hơn thực tế trung bình 44.1%
 
 === [8] THỜI GIAN TÍNH THEO n ===
-  dữ liệu thật n=  4: G1       1.1 µs   G2      0.012 ms   (ô nhớ d: 64)
-  dữ liệu thật n=  5: G1       1.4 µs   G2      0.035 ms   (ô nhớ d: 160)
-  dữ liệu thật n=  6: G1       1.8 µs   G2      0.094 ms   (ô nhớ d: 384)
-  dữ liệu thật n=  7: G1       2.4 µs   G2      0.237 ms   (ô nhớ d: 896)
-  dữ liệu thật n=  8: G1       3.0 µs   G2      0.583 ms   (ô nhớ d: 2,048)
-  dữ liệu thật n=  9: G1       3.6 µs   G2      1.441 ms   (ô nhớ d: 4,608)
-  dữ liệu thật n= 10: G1       4.1 µs   G2      3.536 ms   (ô nhớ d: 10,240)
-  dữ liệu thật n= 11: G1       4.8 µs   G2      8.587 ms   (ô nhớ d: 22,528)
-  dữ liệu thật n= 12: G1       5.3 µs   G2     20.240 ms   (ô nhớ d: 49,152)
-  dữ liệu thật n= 13: G1       6.5 µs   G2     48.737 ms   (ô nhớ d: 106,496)
-  dữ liệu thật n= 14: G1       7.0 µs   G2    111.628 ms   (ô nhớ d: 229,376)
-  dữ liệu thật n= 15: G1       8.2 µs   G2    280.041 ms   (ô nhớ d: 491,520)
-  Tỉ số thời gian G2(n+1)/G2(n) (n ≥ 8): 2.53, 2.46, 2.47, 2.45, 2.43, 2.36, 2.41, 2.29, 2.51
-  Ngoại suy G2 theo n²·2ⁿ: n=20: 16 s, n=25: 797 s, n=30: 36,706 s
-  bộ tổng hợp n=  100: G1      0.24 ms
-  bộ tổng hợp n=  200: G1      0.97 ms
-  bộ tổng hợp n=  400: G1      3.93 ms
-  bộ tổng hợp n=  800: G1     16.15 ms
-  bộ tổng hợp n= 1600: G1     64.38 ms
-  Hệ số góc log–log G1 ≈ 2.01 (≈ 2: bậc hai); G2: log(T/n²) tăng 1.01·n·log 2 (≈ 1: đúng 2ⁿ)
+  dữ liệu thật n=  4: G1       1.1 µs   G2      0.013 ms   (ô nhớ d: 64)
+  dữ liệu thật n=  5: G1       1.4 µs   G2      0.037 ms   (ô nhớ d: 160)
+  dữ liệu thật n=  6: G1       1.9 µs   G2      0.094 ms   (ô nhớ d: 384)
+  dữ liệu thật n=  7: G1       2.6 µs   G2      0.240 ms   (ô nhớ d: 896)
+  dữ liệu thật n=  8: G1       2.9 µs   G2      0.613 ms   (ô nhớ d: 2,048)
+  dữ liệu thật n=  9: G1       3.7 µs   G2      1.500 ms   (ô nhớ d: 4,608)
+  dữ liệu thật n= 10: G1       4.1 µs   G2      3.631 ms   (ô nhớ d: 10,240)
+  dữ liệu thật n= 11: G1       5.1 µs   G2      8.764 ms   (ô nhớ d: 22,528)
+  dữ liệu thật n= 12: G1       5.5 µs   G2     20.537 ms   (ô nhớ d: 49,152)
+  dữ liệu thật n= 13: G1       6.4 µs   G2     48.963 ms   (ô nhớ d: 106,496)
+  dữ liệu thật n= 14: G1       7.3 µs   G2    111.148 ms   (ô nhớ d: 229,376)
+  dữ liệu thật n= 15: G1       7.9 µs   G2    284.815 ms   (ô nhớ d: 491,520)
+  Tỉ số thời gian G2(n+1)/G2(n) (n ≥ 8): 2.55, 2.55, 2.45, 2.42, 2.41, 2.34, 2.38, 2.27, 2.56
+  Ngoại suy G2 theo n²·2ⁿ: n=20: 16 s, n=25: 810 s, n=30: 37,331 s
+  bộ tổng hợp n=  100: G1      0.26 ms
+  bộ tổng hợp n=  200: G1      0.93 ms
+  bộ tổng hợp n=  400: G1      4.00 ms
+  bộ tổng hợp n=  800: G1     16.65 ms
+  bộ tổng hợp n= 1600: G1     65.78 ms
+  Hệ số góc log–log G1 ≈ 2.01 (≈ 2: bậc hai); G2: log(T/n²) tăng 1.00·n·log 2 (≈ 1: đúng 2ⁿ)
   G2 vượt 100 ms từ n = 14; vượt 1 s từ n = None
 
 === [9] CASE STUDY: tour phổ biến 4 điểm – Hồ Xuân Hương, Thác Datanla, Thác Prenn, Khu du lịch Langbiang ===

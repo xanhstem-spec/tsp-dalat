@@ -103,7 +103,7 @@ def run(quick=False):
     say("  Tham số mô hình:", PARAMS)
     say(f"  Dữ liệu: {net.n} điểm (0 = Ga Đà Lạt), độ cao {min(net.H):.0f}–{max(net.H):.0f} m; 100 m leo ≈ {100*PARAMS['b']/PARAMS['a']:.1f} km đường bằng")
     say(f"  Mỗi bộ dữ liệu: Ga Đà Lạt + {N_POINTS} điểm tham quan chọn ngẫu nhiên trong 27 điểm (có {math.comb(27, N_POINTS)} bộ khác nhau)")
-    say("  Cả hai thuật toán dùng cùng ma trận chi phí E (kWh). G1 = Tham lam (láng giềng gần nhất), G2 = Quy hoạch động.")
+    say("  Cả hai thuật toán dùng cùng ma trận chi phí E (kWh). G1 = Nearest Neighbor Greedy, G2 = Held–Karp DP.")
     out = dict(params=PARAMS, n_points=N_POINTS, price=PRICE, tours_year=TOURS_PER_YEAR)
 
     # ---------- 1. Ví dụ bài giảng ----------
@@ -113,8 +113,8 @@ def run(quick=False):
     for size, items in rows:
         say(f"  |S| = {size}: " + "; ".join(items))
     tg = greedy_nn([1, 2, 3], LECTURE)
-    say(f"  G2 Quy hoạch động: {' → '.join(nm1(x) for x in tl)} = {cl:g}")
-    say(f"  G1 Tham lam      : {' → '.join(nm1(x) for x in tg)} = {tour_cost(tg, LECTURE):g}")
+    say(f"  G2 Held–Karp DP  : {' → '.join(nm1(x) for x in tl)} = {cl:g}")
+    say(f"  G1 NN Greedy     : {' → '.join(nm1(x) for x in tg)} = {tour_cost(tg, LECTURE):g}")
     out["lecture"] = dict(dp=tl, dp_cost=cl, g=tg, g_cost=tour_cost(tg, LECTURE), rows=rows)
 
     # ---------- 2. Ví dụ tay Đà Lạt ----------
@@ -125,12 +125,12 @@ def run(quick=False):
     for i in [0] + vd:
         say(f"    {code(i):5} " + "  ".join(f"{code(j)}:{E[i][j]:5.2f}" for j in [0] + vd if j != i))
     tc = []; t1 = greedy_nn(vd, E, trace=tc); m1 = tour_metrics(net, t1)
-    say("  G1 Tham lam:")
+    say("  G1 Nearest Neighbor Greedy:")
     for cur, best, sc in tc:
         say(f"    tại {code(cur)}: " + ", ".join(f"{code(j)}={v:.2f}" for j, v in sorted(sc.items(), key=lambda x: x[1])) + f"  → chọn {code(best)}")
     say(f"    ⇒ {' → '.join(code(x) for x in t1)}: {m1['km']:.2f} km, leo {m1['leo']:.0f} m, {m1['kwh']:.2f} kWh")
     t2, c2, rows = dp_levels(vd, E, code)
-    say("  G2 Quy hoạch động – bảng d(i, S) theo |S|:")
+    say("  G2 Held–Karp DP – bảng d(i, S) theo |S|:")
     for size, items in rows:
         say(f"    |S| = {size} ({len(items)} giá trị): " + "; ".join(items[:4]) + (" …" if len(items) > 4 else ""))
     m2 = tour_metrics(net, t2)
@@ -139,7 +139,7 @@ def run(quick=False):
 
     # ---------- 3. Thực nghiệm chính + kiểm định ----------
     test_sets = distinct_instances(range(2000, 2400))[: (40 if quick else N_TEST)]
-    say(f"\n=== [3] THỰC NGHIỆM CHÍNH: {len(test_sets)} bộ 4 điểm (seed 2000+, không trùng nhau), G1 Tham lam vs G2 Quy hoạch động ===")
+    say(f"\n=== [3] THỰC NGHIỆM CHÍNH: {len(test_sets)} bộ 4 điểm (seed 2000+, không trùng nhau), G1 Nearest Neighbor Greedy vs G2 Held–Karp DP ===")
     rows = []
     for sd, V in test_sets:
         a, us1 = timed(greedy_nn, V, E, inner=200); (b, _), us2 = timed(dp_tsp, V, E, inner=200)
@@ -187,7 +187,7 @@ def run(quick=False):
                       over={str(th): float((gaps > th).mean()) for th in (1, 5, 10, 20)}, hist=np.histogram(gaps, bins=np.arange(0, 42, 1))[0].tolist())
 
     # ---------- 4. Khi nào G1 kém ----------
-    say("\n=== [4] KHI NÀO THAM LAM KÉM NHIỀU? ===")
+    say("\n=== [4] KHI NÀO NN GREEDY KÉM NHIỀU? ===")
     gp = np.array([r["gap"] for r in rows]); Vs = [V for _, V in test_sets]
     last = np.array([E[greedy_nn(V, E)[-2]][0] for V in Vs])               # điện năng chặng cuối về Ga của G1
     rho1 = stats.spearmanr(last, gp)
