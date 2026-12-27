@@ -51,19 +51,3 @@ Hai hệ số điện năng là **giả định** cho xe điện 14 chỗ (~2,6 
 chỉnh trong `src/model.py`. Độ cao dọc đường lấy mẫu mỗi 200 m trên DEM 90 m nên có sai số vài chục mét mỗi chặng.
 
 
-## Đưa kho lên GitHub (làm một lần)
-
-1. Tạo repo rỗng tên `tsp-dalat` tại https://github.com/new (Public, không tạo README).
-2. Trong thư mục này:
-   ```bash
-   git remote add origin https://github.com/<tài-khoản>/tsp-dalat.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Kiểm tra trên máy khác: `git clone https://github.com/<tài-khoản>/tsp-dalat.git && cd tsp-dalat && pip install -r requirements.txt && python run_all.py`
-4. Thay `<tài-khoản>` trong README này, trang bìa báo cáo (report/body_report.js, biến `GIT`) và slide bìa, rồi dựng lại báo cáo: `cd report && ./build_pdf.sh`.
-
-## Báo cáo và slide
-
-- `report/Tieu_luan_Lo_trinh_tham_quan_Da_Lat_Nhom5.docx` / `.pdf` – tiểu luận 4 chương (43 trang), dựng bằng `report/build_pdf.sh` (Node `docx` + LibreOffice, mục lục 2 lượt).
-- `report/Slide_Tieu_luan_Lo_trinh_tham_quan_Da_Lat_Nhom5.pptx` – 17 slide cho 15 phút, ghi chú có thời lượng từng slide (`node report/build_slides.js && python report/morph.py report/_slides_raw.pptx report/Slide_...pptx`).
